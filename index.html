@@ -17,10 +17,13 @@
     }
 
     * { box-sizing: border-box; }
+    html {
+      background: var(--bg-light);
+    }
     body {
       margin: 0;
       font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--bg-light);
+      background: transparent;
       color: var(--text-light);
       line-height: 1.85;
       transition: color 0.8s ease;
@@ -30,53 +33,129 @@
     #dark-bg {
       position: fixed;
       inset: 0;
-      z-index: -1;
+      z-index: 0;
       background: var(--dark-gradient);
       opacity: 0;
-      transition: opacity 0.9s ease;
+      transition: opacity 0.85s ease;
       pointer-events: none;
     }
+
     body.is-dark { color: #f1f5f9; }
     body.is-dark #dark-bg { opacity: 1; }
-    body.is-dark .muted { color: #94a3b8; }
-    body.is-dark .card, body.is-dark .post-item { border-color: rgba(255, 255, 255, 0.15); }
-    body.is-dark a, body.is-dark .back-btn { color: #a5b4fc; }
+    body.is-dark .logo { color: #f1f5f9; }
+    body.is-dark .muted,
+    body.is-dark nav a { color: #94a3b8; }
+    body.is-dark nav a:hover { color: #c7d2fe; }
+    body.is-dark .card,
+    body.is-dark .post-item { border-color: rgba(255, 255, 255, 0.16); }
+    body.is-dark a,
+    body.is-dark .back-btn { color: #a5b4fc; }
+    body.is-dark .post-item:hover .post-title { color: #c7d2fe; }
+    body.is-dark #post-content code {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+    }
+    body.is-dark #post-content hr {
+      border-top-color: rgba(255, 255, 255, 0.18);
+    }
 
-    .wrap { max-width: 740px; margin: 0 auto; padding: 48px 20px 140px; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 56px; }
-    .logo { font-weight: 800; font-size: 1.2rem; text-decoration: none; color: inherit; }
-    nav a { margin-left: 20px; text-decoration: none; color: var(--muted-light); font-weight: 600; }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 48px 20px 140px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 56px;
+    }
+    .logo {
+      font-weight: 800;
+      font-size: 1.2rem;
+      text-decoration: none;
+      color: inherit;
+      transition: color 0.8s ease;
+    }
+    nav a {
+      margin-left: 20px;
+      text-decoration: none;
+      color: var(--muted-light);
+      font-weight: 600;
+      transition: color 0.8s ease;
+    }
     nav a:hover { color: var(--accent); }
 
     h1 { font-size: 2rem; line-height: 1.35; margin-bottom: 12px; }
     h2 { font-size: 1.4rem; margin-top: 56px; margin-bottom: 20px; }
-    .muted { color: var(--muted-light); }
+    .muted {
+      color: var(--muted-light);
+      transition: color 0.8s ease;
+    }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
     .card {
       padding: 20px;
       border: 1px solid var(--border-light);
       border-radius: 14px;
-      transition: transform 0.2s ease, border-color 0.5s ease;
+      transition: transform 0.2s ease, border-color 0.8s ease;
     }
     .card:hover { transform: translateY(-3px); }
     .card h3 { margin: 0 0 8px; font-size: 1.05rem; }
 
     .post-list { list-style: none; padding: 0; margin: 0; }
     .post-item {
-      display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
-      padding: 16px 0; border-bottom: 1px solid var(--border-light); cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border-light);
+      cursor: pointer;
+      transition: border-color 0.8s ease;
     }
     .post-item:hover .post-title { color: var(--accent); }
     .post-title { font-weight: 600; font-size: 1.05rem; }
 
     #post-view { display: none; }
+    /* 어두운 구간 뒤에 밝은 본문이 있을 때 맨 아래까지 내려오면 빠져나올 여백 확보 */
+    #post-view.has-bright-ending { padding-bottom: 52vh; }
+
     .back-btn {
-      background: none; border: none; padding: 0; margin-bottom: 28px;
-      font-size: 0.95rem; font-weight: 600; color: var(--accent); cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      margin-bottom: 28px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      transition: color 0.8s ease;
     }
-    .dark-zone { padding: 120px 0; margin: 60px 0; }
+    .dark-zone {
+      padding: 100px 0;
+      margin: 64px 0;
+    }
     #post-content img { max-width: 100%; border-radius: 12px; }
+    #post-content code {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.92em;
+      transition: background-color 0.8s ease, color 0.8s ease;
+    }
+    #post-content hr {
+      border: none;
+      border-top: 1px solid var(--border-light);
+      margin: 40px 0;
+      transition: border-top-color 0.8s ease;
+    }
   </style>
 </head>
 <body>
@@ -136,8 +215,11 @@
     const homeView = document.getElementById("home-view");
     const postView = document.getElementById("post-view");
     const postListEl = document.getElementById("post-list");
-    let observer = null;
-    const activeZones = new Set();
+    const postContentEl = document.getElementById("post-content");
+
+    let isPostOpen = false;
+    let hasBrightEnding = false;
+    let rafId = null;
 
     POSTS.forEach((post) => {
       const li = document.createElement("li");
@@ -156,68 +238,34 @@
       }).join("");
     }
 
-    function observeDarkZones() {
-      if (observer) observer.disconnect();
-      activeZones.clear();
-      document.body.classList.remove("is-dark");
-
-      const zones = document.querySelectorAll(".dark-zone");
-      if (!zones.length) return;
-
-      observer = new IntersectionObserver((entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) activeZones.add(e.target);
-          else activeZones.delete(e.target);
-        });
-        document.body.classList.toggle("is-dark", activeZones.size > 0);
-      }, { rootMargin: "-35% 0px -35% 0px" });
-
-      zones.forEach((z) => observer.observe(z));
-    }
-
-    async function openPost(post) {
-      document.getElementById("post-title").textContent = post.title;
-      document.getElementById("post-date").textContent = post.date;
-      document.getElementById("post-content").innerHTML = "<p class='muted'>글을 불러오는 중...</p>";
-      homeView.style.display = "none";
-      postView.style.display = "block";
-      window.scrollTo(0, 0);
-
-      try {
-        const res = await fetch(`posts/${post.file}`);
-        if (!res.ok) throw new Error();
-        const md = await res.text();
-        document.getElementById("post-content").innerHTML = renderMarkdown(md);
-        observeDarkZones();
-      } catch {
-        document.getElementById("post-content").innerHTML =
-          `<p>글 파일을 찾지 못했습니다. <code>posts/${post.file}</code> 파일이 있는지 확인해 주세요.</p>`;
+    function checkBrightEnding(container) {
+      const zones = container.querySelectorAll(".dark-zone");
+      if (!zones.length) return false;
+      const lastZone = zones[zones.length - 1];
+      let sibling = lastZone.nextSibling;
+      while (sibling) {
+        if (
+          (sibling.nodeType === 1 && (sibling.textContent.trim() || sibling.matches("hr, img") || sibling.querySelector("hr, img"))) ||
+          (sibling.nodeType === 3 && sibling.textContent.trim())
+        ) {
+          return true;
+        }
+        sibling = sibling.nextSibling;
       }
+      return false;
     }
 
-    function showHome() {
-      if (observer) observer.disconnect();
-      activeZones.clear();
-      document.body.classList.remove("is-dark");
-      postView.style.display = "none";
-      homeView.style.display = "block";
-    }
-
-    function handleRoute() {
-      const hash = location.hash;
-      if (hash.startsWith("#post=")) {
-        const file = decodeURIComponent(hash.slice(6));
-        const found = POSTS.find((p) => p.file === file);
-        if (found) return openPost(found);
+    function updateDarkMode() {
+      rafId = null;
+      if (!isPostOpen) {
+        document.body.classList.remove("is-dark");
+        return;
       }
-      showHome();
-      if (hash === "#portfolio" || hash === "#blog") {
-        document.querySelector(hash)?.scrollIntoView({ behavior: "smooth" });
-      }
-    }
 
-    window.addEventListener("hashchange", handleRoute);
-    handleRoute();
-  </script>
-</body>
-</html>
+      const zones = postContentEl.querySelectorAll(".dark-zone");
+      if (!zones.length) {
+        document.body.classList.remove("is-dark");
+        return;
+      }
+
+      const vh = window.innerHeight || document.documentElement.clientHeight

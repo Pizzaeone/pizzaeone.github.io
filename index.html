@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나의 포트폴리오 & 블로그</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --bg-light: #ffffff;
+      --text-light: #1e293b;
+      --muted-light: #64748b;
+      --border-light: #e2e8f0;
+      --accent: #4f46e5;
+      /* ★ 어두워질 때 그라데이션 색상 (원하는 색 코드로 수정 가능) */
+      --dark-gradient: linear-gradient(180deg, #0f172a 0%, #1e1b4b 55%, #09090b 100%);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg-light);
+      color: var(--text-light);
+      line-height: 1.85;
+      transition: color 0.8s ease;
+    }
+
+    /* 스크롤 시 부드럽게 깔리는 어두운 그라데이션 레이어 */
+    #dark-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--dark-gradient);
+      opacity: 0;
+      transition: opacity 0.9s ease;
+      pointer-events: none;
+    }
+    body.is-dark { color: #f1f5f9; }
+    body.is-dark #dark-bg { opacity: 1; }
+    body.is-dark .muted { color: #94a3b8; }
+    body.is-dark .card, body.is-dark .post-item { border-color: rgba(255, 255, 255, 0.15); }
+    body.is-dark a, body.is-dark .back-btn { color: #a5b4fc; }
+
+    .wrap { max-width: 740px; margin: 0 auto; padding: 48px 20px 140px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 56px; }
+    .logo { font-weight: 800; font-size: 1.2rem; text-decoration: none; color: inherit; }
+    nav a { margin-left: 20px; text-decoration: none; color: var(--muted-light); font-weight: 600; }
+    nav a:hover { color: var(--accent); }
+
+    h1 { font-size: 2rem; line-height: 1.35; margin-bottom: 12px; }
+    h2 { font-size: 1.4rem; margin-top: 56px; margin-bottom: 20px; }
+    .muted { color: var(--muted-light); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .card {
+      padding: 20px;
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      transition: transform 0.2s ease, border-color 0.5s ease;
+    }
+    .card:hover { transform: translateY(-3px); }
+    .card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+
+    .post-list { list-style: none; padding: 0; margin: 0; }
+    .post-item {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+      padding: 16px 0; border-bottom: 1px solid var(--border-light); cursor: pointer;
+    }
+    .post-item:hover .post-title { color: var(--accent); }
+    .post-title { font-weight: 600; font-size: 1.05rem; }
+
+    #post-view { display: none; }
+    .back-btn {
+      background: none; border: none; padding: 0; margin-bottom: 28px;
+      font-size: 0.95rem; font-weight: 600; color: var(--accent); cursor: pointer;
+    }
+    .dark-zone { padding: 120px 0; margin: 60px 0; }
+    #post-content img { max-width: 100%; border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <div id="dark-bg"></div>
+
+  <div class="wrap">
+    <header>
+      <a href="#" class="logo">MY SPACE</a>
+      <nav>
+        <a href="#portfolio">포트폴리오</a>
+        <a href="#blog">블로그</a>
+      </nav>
+    </header>
+
+    <!-- 홈 화면 (포트폴리오 + 블로그 목록) -->
+    <main id="home-view">
+      <section>
+        <h1>안녕하세요, 기록하고 만드는 공간입니다.</h1>
+        <p class="muted">이 소개 문구와 아래 카드를 자유롭게 수정해 보세요.</p>
+      </section>
+
+      <section id="portfolio">
+        <h2>포트폴리오</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>프로젝트 1</h3>
+            <p class="muted">간단한 작업물 설명을 적는 카드입니다.</p>
+          </div>
+          <div class="card">
+            <h3>프로젝트 2</h3>
+            <p class="muted">여기에 링크나 설명을 추가할 수 있습니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="blog">
+        <h2>블로그</h2>
+        <ul class="post-list" id="post-list"></ul>
+      </section>
+    </main>
+
+    <!-- 블로그 글 읽기 화면 -->
+    <article id="post-view">
+      <button class="back-btn" onclick="location.hash = ''">← 목록으로 돌아가기</button>
+      <h1 id="post-title"></h1>
+      <p class="muted" id="post-date"></p>
+      <div id="post-content"></div>
+    </article>
+  </div>
+
+  <script>
+    // ★ 새 글을 올릴 때마다 아래 목록에 한 줄씩 추가하세요.
+    const POSTS = [
+      { file: "first.md", title: "첫 번째 글: 스크롤하면 배경이 어두워지는 테스트", date: "2026-12-22" }
+    ];
+
+    const homeView = document.getElementById("home-view");
+    const postView = document.getElementById("post-view");
+    const postListEl = document.getElementById("post-list");
+    let observer = null;
+    const activeZones = new Set();
+
+    POSTS.forEach((post) => {
+      const li = document.createElement("li");
+      li.className = "post-item";
+      li.innerHTML = `<span class="post-title">${post.title}</span><span class="muted">${post.date}</span>`;
+      li.onclick = () => { location.hash = "post=" + encodeURIComponent(post.file); };
+      postListEl.appendChild(li);
+    });
+
+    function renderMarkdown(md) {
+      const parts = md.split(/(:::dark[ \t]*\r?\n[\s\S]*?\r?\n:::[ \t]*)/g);
+      return parts.map((part) => {
+        const match = part.match(/^:::dark[ \t]*\r?\n([\s\S]*?)\r?\n:::[ \t]*$/);
+        if (match) return `<section class="dark-zone">${marked.parse(match[1])}</section>`;
+        return marked.parse(part);
+      }).join("");
+    }
+
+    function observeDarkZones() {
+      if (observer) observer.disconnect();
+      activeZones.clear();
+      document.body.classList.remove("is-dark");
+
+      const zones = document.querySelectorAll(".dark-zone");
+      if (!zones.length) return;
+
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) activeZones.add(e.target);
+          else activeZones.delete(e.target);
+        });
+        document.body.classList.toggle("is-dark", activeZones.size > 0);
+      }, { rootMargin: "-35% 0px -35% 0px" });
+
+      zones.forEach((z) => observer.observe(z));
+    }
+
+    async function openPost(post) {
+      document.getElementById("post-title").textContent = post.title;
+      document.getElementById("post-date").textContent = post.date;
+      document.getElementById("post-content").innerHTML = "<p class='muted'>글을 불러오는 중...</p>";
+      homeView.style.display = "none";
+      postView.style.display = "block";
+      window.scrollTo(0, 0);
+
+      try {
+        const res = await fetch(`posts/${post.file}`);
+        if (!res.ok) throw new Error();
+        const md = await res.text();
+        document.getElementById("post-content").innerHTML = renderMarkdown(md);
+        observeDarkZones();
+      } catch {
+        document.getElementById("post-content").innerHTML =
+          `<p>글 파일을 찾지 못했습니다. <code>posts/${post.file}</code> 파일이 있는지 확인해 주세요.</p>`;
+      }
+    }
+
+    function showHome() {
+      if (observer) observer.disconnect();
+      activeZones.clear();
+      document.body.classList.remove("is-dark");
+      postView.style.display = "none";
+      homeView.style.display = "block";
+    }
+
+    function handleRoute() {
+      const hash = location.hash;
+      if (hash.startsWith("#post=")) {
+        const file = decodeURIComponent(hash.slice(6));
+        const found = POSTS.find((p) => p.file === file);
+        if (found) return openPost(found);
+      }
+      showHome();
+      if (hash === "#portfolio" || hash === "#blog") {
+        document.querySelector(hash)?.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+
+    window.addEventListener("hashchange", handleRoute);
+    handleRoute();
+  </script>
+</body>
+</html>

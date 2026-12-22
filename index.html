@@ -269,3 +269,107 @@
       }
 
       const vh = window.innerHeight || document.documentElement.clientHeight
+      const focusY = vh * 0.5; // 화면 정중앙 기준
+      let shouldBeDark = false;
+
+      for (const zone of zones) {
+        const rect = zone.getBoundingClientRect();
+        if (rect.top <= focusY && rect.bottom >= focusY) {
+          shouldBeDark = true;
+          break;
+        }
+      }
+
+      // 어두운 구간 뒤에 밝은 본문이 있을 때 맨 아래까지 내려오면 밝은 톤으로 복귀
+      if (hasBrightEnding) {
+        const scrollBottom = window.scrollY + vh;
+        const docHeight = document.documentElement.scrollHeight;
+        if (scrollBottom >= docHeight - 24) {
+          shouldBeDark = false;
+        }
+      }
+
+      document.body.classList.toggle("is-dark", shouldBeDark);
+    }
+
+    function scheduleDarkUpdate() {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(updateDarkMode);
+    }
+
+    function startTrackingDarkZones() {
+      hasBrightEnding = checkBrightEnding(postContentEl);
+      postView.classList.toggle("has-bright-ending", hasBrightEnding);
+
+      window.addEventListener("scroll", scheduleDarkUpdate, { passive: true });
+      window.addEventListener("resize", scheduleDarkUpdate);
+
+      postContentEl.querySelectorAll("img").forEach((img) => {
+        if (!img.complete) {
+          img.addEventListener("load", scheduleDarkUpdate, { once: true });
+        }
+      });
+
+      updateDarkMode();
+    }
+
+    function stopTrackingDarkZones() {
+      window.removeEventListener("scroll", scheduleDarkUpdate);
+      window.removeEventListener("resize", scheduleDarkUpdate);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      hasBrightEnding = false;
+      postView.classList.remove("has-bright-ending");
+      document.body.classList.remove("is-dark");
+    }
+
+    async function openPost(post) {
+      stopTrackingDarkZones();
+      isPostOpen = true;
+
+      document.getElementById("post-title").textContent = post.title;
+      document.getElementById("post-date").textContent = post.date;
+      postContentEl.innerHTML = "<p class='muted'>글을 불러오는 중...</p>";
+      homeView.style.display = "none";
+      postView.style.display = "block";
+      window.scrollTo(0, 0);
+
+      try {
+        const res = await fetch(`posts/${post.file}`, { cache: "no-cache" });
+        if (!res.ok) throw new Error();
+        const md = await res.text();
+        postContentEl.innerHTML = renderMarkdown(md);
+        startTrackingDarkZones();
+      } catch {
+        postContentEl.innerHTML =
+          `<p>글 파일을 찾지 못했습니다. <code>posts/${post.file}</code> 파일이 있는지 확인해 주세요.</p>`;
+      }
+    }
+
+    function showHome() {
+      isPostOpen = false;
+      stopTrackingDarkZones();
+      postView.style.display = "none";
+      homeView.style.display = "block";
+    }
+
+    function handleRoute() {
+      const hash = location.hash;
+      if (hash.startsWith("#post=")) {
+        const file = decodeURIComponent(hash.slice(6));
+        const found = POSTS.find((p) => p.file === file);
+        if (found) return openPost(found);
+      }
+      showHome();
+      if (hash === "#portfolio" || hash === "#blog") {
+        document.querySelector(hash)?.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+
+    window.addEventListener("hashchange", handleRoute);
+    handleRoute();
+  </script>
+</body>
+</html>

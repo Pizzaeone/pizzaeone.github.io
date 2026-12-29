@@ -1095,11 +1095,13 @@
           <div class="reader-footer-card">
             <div class="reader-footer-title">
               <span>보안 등급</span>
+              <span id="rating-avg-summary" style="font-size:12px;color:var(--muted);margin-left:8px;"></span>
               <div style="display:flex;align-items:center;gap:8px;">
                 <span id="reader-star-status" class="reader-muted"></span>
                 <button type="button" id="reader-star-clear" class="reader-muted" style="font-size:11.5px;display:none;">초기화</button>
               </div>
             </div>
+            <span id="rating-avg-summary" style="font-size:12px;color:var(--muted);margin-left:8px;"></span>
             <div id="reader-star-row" class="star-row" aria-label="별점 선택"></div>
           </div>
 
@@ -2179,7 +2181,30 @@
       renderFolders();
     });
 
+    let unsubRatings = null;
+    let unsubComments = null;
+
+    function bindEpisodeRatings(epId) {
+      if (unsubRatings) unsubRatings();
+      const el = document.getElementById("rating-avg-summary");
+      if (!window.KWH_CLOUD) return;
+      unsubRatings = window.KWH_CLOUD.subscribeRatings(epId, ({ avg, count, myScore }) => {
+        if (el) el.textContent = count ? `★ ${avg} (${count}명)` : "아직 별점 없음";
+        // 기존 별점 버튼 활성 표시 함수가 있으면 여기서 호출 (예: paintRatingButtons(myScore))
+      });
+    }
+
+    function bindEpisodeComments(epId) {
+      if (unsubComments) unsubComments();
+      if (!window.KWH_CLOUD) return;
+      unsubComments = window.KWH_CLOUD.subscribeComments(epId, (list) => {
+        if (typeof renderCloudComments === "function") renderCloudComments(list);
+      });
+    }
+
     function openEpisode(epId) {
+      bindEpisodeRatings(ep.id);
+      bindEpisodeComments(ep.id);
       const allPub = getAllEpisodes(false);
       const found = getAllEpisodes(true).find((x) => x.id === epId);
       if (!found) return;
@@ -3330,7 +3355,7 @@
           if (Array.isArray(data.rels)) writeLS(KEYS.RELS, data.rels);
           if (Array.isArray(data.typos)) writeLS(KEYS.TYPOS, data.typos);
           if (Array.isArray(data.memos)) writeLS(KEYS.MEMOS, data.memos);
-          if (typeof data.draft === "string") localStorage.setItem(KEYS.DRAFT, data.draft);
+          if (window.KWH_CLOUD && currentEp?.id) {await window.KWH_CLOUD.setRating(currentEp.id, score);}
 
           PARTS = JSON.parse(JSON.stringify(data.parts));
           WIKI_LIST = Array.isArray(data.wiki) ? data.wiki : WIKI_LIST;
@@ -3356,5 +3381,126 @@
     // Init
     renderFolders();
   </script>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    doc,
+    setDoc,
+    deleteDoc,
+    onSnapshot,
+    query,
+    orderBy,
+    where,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAYqVgBhWqEQX_tMCLyQxyVnMMkkIr-KXY",
+    authDomain: "kilroy-archive.firebaseapp.com",
+    projectId: "kilroy-archive",
+    storageBucket: "kilroy-archive.firebasestorage.app",
+    messagingSenderId: "838214777543",
+    appId: "1:838214777543:web:28aa69b849a148c2961ce2"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // 브라우저별 익명 투표자 ID (중복 별점 덮어쓰기용)
+  const VOTER_KEY = "kwh_voter_id";
+  let voterId = localStorage.getItem(VOTER_KEY);
+  if (!voterId) {
+    voterId = `v_${crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)}`;
+    localStorage.setItem(VOTER_KEY, voterId);
+  }
+
+  window.KWH_CLOUD = {
+    db,
+    voterId,
+
+    // 1) 공개 댓글 구독
+    subscribeComments(epId, callback) {
+      const q = query(
+        collection(db, "comments"),
+        where("epId", "==", String(epId)),
+        orderBy("createdAt", "desc")
+      );
+      return onSnapshot(q, (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        callback(list);
+      }, (err) => console.error("댓글 구독 오류:", err));
+    },
+
+    async addComment(epId, nickname, text) {
+      return addDoc(collection(db, "comments"), {
+        epId: String(epId),
+        nickname: (nickname || "익명 조사관").trim().slice(0, 24),
+        text: text.trim().slice(0, 1000),
+        createdAt: serverTimestamp()
+      });
+    },
+
+    async deleteComment(commentId) {
+      return deleteDoc(doc(db, "comments", commentId));
+    },
+
+    // 2) 별점 평균 구독
+    subscribeRatings(epId, callback) {
+      const q = query(collection(db, "ratings"), where("epId", "==", String(epId)));
+      return onSnapshot(q, (snap) => {
+        let sum = 0;
+        let count = 0;
+        let myScore = 0;
+        snap.forEach((d) => {
+          const data = d.data();
+          if (typeof data.score === "number") {
+            sum += data.score;
+            count += 1;
+            if (data.voterId === voterId) myScore = data.score;
+          }
+        });
+        const avg = count ? (sum / count).toFixed(1) : "0.0";
+        callback({ avg, count, myScore });
+      }, (err) => console.error("별점 구독 오류:", err));
+    },
+
+    async setRating(epId, score) {
+      const docId = `${epId}_${voterId}`;
+      return setDoc(doc(db, "ratings", docId), {
+        epId: String(epId),
+        voterId,
+        score: Number(score),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    },
+
+    // 3) 정오표 제보 실시간 수신 (스튜디오용)
+    subscribeTypos(callback) {
+      const q = query(collection(db, "typos"), orderBy("createdAt", "desc"));
+      return onSnapshot(q, (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        callback(list);
+      }, (err) => console.error("정오표 구독 오류:", err));
+    },
+
+    async addTypo(epId, epTitle, quote, note) {
+      return addDoc(collection(db, "typos"), {
+        epId: String(epId || ""),
+        epTitle: String(epTitle || ""),
+        quote: (quote || "").trim().slice(0, 300),
+        note: (note || "").trim().slice(0, 1000),
+        resolved: false,
+        createdAt: serverTimestamp()
+      });
+    },
+
+    async deleteTypo(typoId) {
+      return deleteDoc(doc(db, "typos", typoId));
+    }
+  };
+</script>
 </body>
 </html>

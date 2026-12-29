@@ -1366,13 +1366,19 @@
             <details class="writer-acc">
               <summary><span>원고 배포 · 백업</span></summary>
               <div class="writer-acc-body">
-                <button type="button" id="export-datajs-btn" class="chip-btn is-active" style="width:100%;">📤 data.js 내보내기 (독자 공개용)</button>
+                <button type="button" id="gh-publish-btn" class="chip-btn is-active" style="width:100%;">🚀 사이트에 바로 공개 (자동 반영)</button>
+                <div id="gh-sync-status" class="writer-note-hint"></div>
+                <div style="display:flex;gap:6px;margin-top:2px;">
+                  <input id="gh-token-in" type="password" class="field" placeholder="GitHub 토큰 (최초 1회)" style="flex:1;" />
+                  <button type="button" id="gh-token-save-btn" class="chip-btn">저장</button>
+                </div>
+                <hr style="border:none;border-top:1px solid var(--line);margin:4px 0;" />
                 <button type="button" id="export-backup-btn" class="chip-btn" style="width:100%;">💾 전체 백업 저장 (.json)</button>
                 <label class="chip-btn" style="width:100%;cursor:pointer;">
                   📂 백업 불러오기 (.json)
                   <input id="import-backup-in" type="file" accept=".json,application/json" style="display:none;" />
                 </label>
-                <p class="writer-note-hint">※ data.js를 GitHub에 올리면 영구 저장되어 모든 독자에게 보입니다. 퇴고·메모까지 보관하려면 전체 백업을 이용하세요.</p>
+                <p class="writer-note-hint">※ 토큰은 코드가 아닌 현재 브라우저에만 저장됩니다. 퇴고·비공개 글은 자동 공개에서 제외됩니다.</p>
               </div>
             </details>
           </div>
@@ -3138,19 +3144,107 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    document.getElementById("export-datajs-btn")?.addEventListener("click", () => {
+    const GH_REPO = "Pizzaeone/pizzaeone.github.io";
+    const GH_BRANCH = "main";
+    const GH_FILE = "data.js";
+    const GH_TOKEN_KEY = "kwh_gh_token";
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
+    function syncGhTokenUi() {
+      const inp = document.getElementById("gh-token-in");
+      const st = document.getElementById("gh-sync-status");
+      const saved = localStorage.getItem(GH_TOKEN_KEY) || "";
+      if (inp && saved && !inp.value) inp.placeholder = "토큰 연결됨 (변경 시 새로 입력)";
+      if (st && !st.textContent) st.textContent = saved ? "✅ GitHub 연결 준비 완료" : "최초 1회 GitHub 토큰을 저장해 주세요.";
+    }
+    syncGhTokenUi();
+
+    document.getElementById("gh-token-save-btn")?.addEventListener("click", () => {
+      const inp = document.getElementById("gh-token-in");
+      const st = document.getElementById("gh-sync-status");
+      const val = inp ? inp.value.trim() : "";
+      if (!val) {
+        localStorage.removeItem(GH_TOKEN_KEY);
+        if (st) st.textContent = "저장된 토큰이 삭제되었습니다.";
+        return;
+      }
+      localStorage.setItem(GH_TOKEN_KEY, val);
+      inp.value = "";
+      inp.placeholder = "토큰 연결됨 (변경 시 새로 입력)";
+      if (st) st.textContent = "✅ 토큰 저장 완료! 이제 원클릭 공개가 가능합니다.";
+    });
+
+    document.getElementById("gh-publish-btn")?.addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      const st = document.getElementById("gh-sync-status");
+      const token = localStorage.getItem(GH_TOKEN_KEY) || document.getElementById("gh-token-in")?.value.trim() || "";
+      if (!token) {
+        if (st) st.textContent = "먼저 아래 칸에 GitHub 토큰을 입력해 저장해 주세요.";
+        return;
+      }
+
       const publicData = {
         parts: PARTS.map((p) => ({
           ...p,
-          episodes: (p.episodes || []).filter((e) => !e.isDraft)
+          episodes: (p.episodes || []).filter((ep) => !ep.isDraft)
         })),
         wiki: WIKI_LIST.filter((w) => w.public !== false),
         chars: CHAR_LIST.filter((c) => c.public !== false),
         rels: REL_LIST.filter((r) => r.public !== false)
       };
       const content = `window.SITE_DATA = ${JSON.stringify(publicData, null, 2)};\n`;
-      downloadTextFile("data.js", content, "application/javascript;charset=utf-8");
-      flashWriterStatus("data.js 다운로드 완료 — GitHub에 업로드하세요.");
+      const apiUrl = `https://api.github.com/repos/${GH_REPO}/contents/${GH_FILE}`;
+      const headers = {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
+      btn.disabled = true;
+      btn.textContent = "반영 중...";
+      if (st) st.textContent = "GitHub 저장소로 전송 중...";
+
+      try {
+        let sha = null;
+        const getRes = await fetch(`${apiUrl}?ref=${GH_BRANCH}`, { headers });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        } else if (getRes.status !== 404) {
+          throw new Error(`조회 실패 (${getRes.status})`);
+        }
+
+        const body = {
+          message: `Update data.js (${new Date().toLocaleString("ko-KR")})`,
+          content: utf8ToBase64(content),
+          branch: GH_BRANCH
+        };
+        if (sha) body.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(body)
+        });
+        if (!putRes.ok) {
+          const errJson = await putRes.json().catch(() => ({}));
+          throw new Error(errJson.message || `업로드 실패 (${putRes.status})`);
+        }
+
+        if (st) st.textContent = "✅ 공개 완료! 1~2분 뒤 모든 독자에게 반영됩니다.";
+        flashWriterStatus("GitHub 자동 반영 완료!");
+      } catch (err) {
+        if (st) st.textContent = `❌ 오류: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 사이트에 바로 공개 (자동 반영)";
+      }
     });
 
     document.getElementById("export-backup-btn")?.addEventListener("click", () => {
@@ -3218,7 +3312,7 @@
       };
       reader.readAsText(file, "utf-8");
     });
-    
+
     // Init
     renderFolders();
   </script>

@@ -1419,15 +1419,19 @@
             <div id="wl-char-list" style="display:flex;flex-direction:column;gap:6px;"></div>
           </div>
           <div id="wlore-rel-box" style="display:none;flex-direction:column;gap:8px;">
-            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;">
               <input id="wl-rel-from" class="field" placeholder="인물 A" />
               <input id="wl-rel-label" class="field" placeholder="관계" />
               <input id="wl-rel-to" class="field" placeholder="인물 B" />
+              <input id="wl-rel-kw" class="field" placeholder="해제 키워드" />
             </div>
             <input id="wl-rel-desc" class="field" placeholder="설명" />
-            <div style="display:flex;justify-content:flex-end;gap:6px;">
-              <button type="button" id="wl-rel-cancel-btn" class="chip-btn" style="display:none;">취소</button>
-              <button type="button" id="wl-rel-save-btn" class="chip-btn is-active">관계 추가</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <label style="font-size:12px;"><input id="wl-rel-pub" type="checkbox" checked /> 공개</label>
+              <div style="display:flex;gap:6px;">
+                <button type="button" id="wl-rel-cancel-btn" class="chip-btn" style="display:none;">취소</button>
+                <button type="button" id="wl-rel-save-btn" class="chip-btn is-active">관계 추가</button>
+              </div>
             </div>
             <div id="wl-rel-list" style="display:flex;flex-direction:column;gap:6px;"></div>
           </div>
@@ -1648,6 +1652,17 @@
           changed = true;
           showUnlockToast("인물 기록 해제", c.name, () => {
             state.loreTab = "chars";
+            renderLore();
+            document.getElementById("lore-modal").classList.add("is-open");
+          });
+        }
+      });
+      REL_LIST.forEach((r) => {
+        if (r.keyword && text.includes(r.keyword) && !UNLOCKED.has(r.id)) {
+          UNLOCKED.add(r.id);
+          changed = true;
+          showUnlockToast("인물 접선망 해제", `${r.from} — ${r.to}`, () => {
+            state.loreTab = "rel";
             renderLore();
             document.getElementById("lore-modal").classList.add("is-open");
           });
@@ -2474,13 +2489,16 @@
             <div><span class="tag">${escapeHtml(c.group)}</span> <strong>${escapeHtml(c.name)}</strong> (${escapeHtml(c.role)})<div style="font-size:12px;color:var(--muted);margin-top:4px;">${escapeHtml([c.personality, c.traits].filter(Boolean).join(" · "))}</div><div style="font-size:13px;margin-top:5px;">${escapeHtml(c.detail || "")}</div></div>
           </div>`;
         }).join("") || `<div style="font-size:13px;color:var(--muted);">공개된 관련 인물 기록이 없습니다.</div>`;
-      } else {
-        body.innerHTML = REL_LIST.map((r) => `
-          <div style="border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;">
+    } else {
+        body.innerHTML = REL_LIST.filter((r) => r.public !== false).map((r) => {
+          if (r.keyword && !UNLOCKED.has(r.id)) {
+            return `<div style="border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--muted);font-size:13px;">🔒 열람 제한 접선망 — 본문에서 단서를 발견하면 해제됩니다.</div>`;
+          }
+          return `<div style="border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;">
             <strong>${escapeHtml(r.from)}</strong> ── <em>${escapeHtml(r.label)}</em> ── <strong>${escapeHtml(r.to)}</strong>
             ${r.desc ? `<div style="font-size:12px;color:var(--muted);margin-top:4px;">${escapeHtml(r.desc)}</div>` : ""}
-          </div>
-        `).join("") || `<div style="font-size:13px;color:var(--muted);">등록된 인물 관계가 없습니다.</div>`;
+          </div>`;
+        }).join("") || `<div style="font-size:13px;color:var(--muted);">공개된 인물 접선망 기록이 없습니다.</div>`;
       }
     }
     document.querySelectorAll("[data-lore-tab]").forEach((btn) => btn.addEventListener("click", () => { state.loreTab = btn.dataset.loreTab; renderLore(); }));
@@ -3008,7 +3026,8 @@
 
     function resetRelForm() {
       editingRelId = null;
-      ["wl-rel-from","wl-rel-label","wl-rel-to","wl-rel-desc"].forEach((id) => { document.getElementById(id).value = ""; });
+      ["wl-rel-from","wl-rel-label","wl-rel-to","wl-rel-kw","wl-rel-desc"].forEach((id) => { document.getElementById(id).value = ""; });
+      document.getElementById("wl-rel-pub").checked = true;
       document.getElementById("wl-rel-save-btn").textContent = "관계 추가";
       document.getElementById("wl-rel-cancel-btn").style.display = "none";
     }
@@ -3022,6 +3041,8 @@
         from,
         label: document.getElementById("wl-rel-label").value.trim() || "관계",
         to,
+        keyword: document.getElementById("wl-rel-kw").value.trim(),
+        public: document.getElementById("wl-rel-pub").checked,
         desc: document.getElementById("wl-rel-desc").value.trim()
       };
       const idx = REL_LIST.findIndex((x) => x.id === item.id);
@@ -3069,13 +3090,15 @@
       charBox.querySelectorAll("[data-wc-del]").forEach((b) => b.addEventListener("click", () => { CHAR_LIST = CHAR_LIST.filter((x) => x.id !== b.dataset.wcDel); writeLS(KEYS.CHARS, CHAR_LIST); renderWriterLoreLists(); }));
 
       const relBox = document.getElementById("wl-rel-list");
-      relBox.innerHTML = REL_LIST.map((r) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;"><span><strong>${escapeHtml(r.from)}</strong> ── <em>${escapeHtml(r.label)}</em> ── <strong>${escapeHtml(r.to)}</strong></span><span style="display:flex;gap:8px;"><button type="button" data-wr-edit="${r.id}" style="color:var(--accent);">수정</button><button type="button" data-wr-del="${r.id}" style="color:#fca5a5;">삭제</button></span></div>`).join("");
+      relBox.innerHTML = REL_LIST.map((r) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;"><span><strong>${escapeHtml(r.from)}</strong> ── <em>${escapeHtml(r.label)}</em> ── <strong>${escapeHtml(r.to)}</strong> ${r.keyword ? `<span class="tag">🔒 ${escapeHtml(r.keyword)}</span>` : ""} ${r.public === false ? "<span style='color:#facc15;'>[비공개]</span>" : ""}</span><span style="display:flex;gap:8px;"><button type="button" data-wr-edit="${r.id}" style="color:var(--accent);">수정</button><button type="button" data-wr-del="${r.id}" style="color:#fca5a5;">삭제</button></span></div>`).join("");
       relBox.querySelectorAll("[data-wr-edit]").forEach((b) => b.addEventListener("click", () => {
         const r = REL_LIST.find((x) => x.id === b.dataset.wrEdit); if (!r) return;
         editingRelId = r.id;
         document.getElementById("wl-rel-from").value = r.from;
         document.getElementById("wl-rel-label").value = r.label;
         document.getElementById("wl-rel-to").value = r.to;
+        document.getElementById("wl-rel-kw").value = r.keyword || "";
+        document.getElementById("wl-rel-pub").checked = r.public !== false;
         document.getElementById("wl-rel-desc").value = r.desc || "";
         document.getElementById("wl-rel-save-btn").textContent = "수정 저장";
         document.getElementById("wl-rel-cancel-btn").style.display = "inline-flex";

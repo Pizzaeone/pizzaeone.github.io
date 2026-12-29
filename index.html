@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
     :root {
       --bg: #101016;
@@ -26,7 +27,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: "Inter", "Noto Sans KR", sans-serif;
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: radial-gradient(circle at 18% 0%, #1d1d2a 0%, #101016 56%);
       color: var(--text);
       min-height: 100vh;
@@ -959,9 +960,9 @@
       <span>KILROY WAS HERE</span>
     </div>
     <nav class="header-actions">
-      <button type="button" id="open-shelf-btn" class="chip-btn">열람 보관함</button>
+      <button type="button" id="open-shelf-btn" class="chip-btn">인출 자료함</button>
       <button type="button" id="open-lore-btn" class="chip-btn">관련 기록</button>
-      <button type="button" id="open-writer-btn" class="chip-btn">🔒 기록자 스튜디오</button>
+      <button type="button" id="open-writer-btn" class="chip-btn">🔒 정보분석실</button>
     </nav>
   </header>
 
@@ -1015,7 +1016,7 @@
           <!-- 3. Episode Star Rating -->
           <div class="reader-footer-card">
             <div class="reader-footer-title">
-              <span>열람 평가</span>
+              <span>보안 등급</span>
               <div style="display:flex;align-items:center;gap:8px;">
                 <span id="reader-star-status" class="reader-muted"></span>
                 <button type="button" id="reader-star-clear" class="reader-muted" style="font-size:11.5px;display:none;">초기화</button>
@@ -1027,7 +1028,7 @@
           <!-- 4. Private Reader Memo -->
           <div class="reader-footer-card">
             <div class="reader-footer-title">
-              <span>열람자 메모</span>
+              <span>감찰 메모</span>
               <span id="reader-private-memo-status" class="reader-muted">자동 저장</span>
             </div>
             <textarea id="reader-private-memo" rows="3" placeholder="이 파일을 읽으며 떠오른 단서나 생각을 나만 볼 수 있게 기록하세요..."></textarea>
@@ -1036,13 +1037,13 @@
           <!-- 5. Comments & Replies (with pinned nickname) -->
           <div class="reader-footer-card">
             <div class="reader-footer-title">
-              <span>열람 기록 · 답글</span>
+              <span>감찰 기록 · 회신</span>
               <span id="cmt-count-label" class="reader-muted">0개</span>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <input id="cmt-author-input" placeholder="닉네임" style="width:120px;" />
               <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--scene-muted);cursor:pointer;white-space:nowrap;">
-                <input id="cmt-pin-nick" type="checkbox" style="width:auto;" /> 닉네임 고정
+                <input id="cmt-pin-nick" type="checkbox" style="width:auto;" /> 열람자 이름
               </label>
               <input id="cmt-text-input" placeholder="기록을 남겨 보세요..." style="flex:1;min-width:180px;" />
               <button type="button" id="cmt-submit-btn" class="chip-btn is-active">등록</button>
@@ -1053,12 +1054,12 @@
           <!-- 6. Error / Typo Report (strictly BELOW comments) -->
           <div class="reader-footer-card">
             <div class="reader-footer-title">
-              <span>정오표 · 오탈자 제보</span>
+              <span>기록 오류 보고</span>
               <span id="typo-status" class="reader-muted"></span>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input id="typo-input" placeholder="오탈자나 오류 내용을 알려주시면 기록자 스튜디오로 전달됩니다." style="flex:1;min-width:180px;" />
-              <button type="button" id="typo-submit-btn" class="chip-btn">정오 제보</button>
+              <input id="typo-input" placeholder="오탈자나 오류 내용을 알려주시면 내부 담당자에게 전달됩니다." style="flex:1;min-width:180px;" />
+              <button type="button" id="typo-submit-btn" class="chip-btn">오류 제보</button>
             </div>
           </div>
         </div>
@@ -1117,7 +1118,7 @@
   <div id="shelf-modal" class="modal-backdrop">
     <div class="modal-card" style="max-width:640px;">
       <div class="modal-head">
-        <strong>열람 보관함 (책갈피 · 밑줄 · 열람자 메모)</strong>
+        <strong>인출 자료함 (책갈피 · 밑줄 · 열람자 주석)</strong>
         <button type="button" id="shelf-close-btn" class="chip-btn">닫기</button>
       </div>
       <div class="modal-body" id="shelf-body"></div>
@@ -1141,9 +1142,9 @@
       <div class="modal-head">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <strong>관련 기록</strong>
-          <button type="button" class="chip-btn is-active" data-lore-tab="wiki">사건 · 용어</button>
-          <button type="button" class="chip-btn" data-lore-tab="chars">관련 인물</button>
-          <button type="button" class="chip-btn" data-lore-tab="rel">인물 관계</button>
+          <button type="button" class="chip-btn is-active" data-lore-tab="wiki">검열 항목</button>
+          <button type="button" class="chip-btn" data-lore-tab="chars">대상자 신상</button>
+          <button type="button" class="chip-btn" data-lore-tab="rel">인물 접선망</button>
         </div>
         <button type="button" id="lore-close-btn" class="chip-btn">닫기</button>
       </div>
@@ -1155,11 +1156,11 @@
   <div id="pin-modal" class="modal-backdrop">
     <div class="modal-card" style="max-width:340px;">
       <div class="modal-head">
-        <strong>기록자 스튜디오 인증</strong>
+        <strong>검열관 암구호 인증</strong>
         <button type="button" id="pin-close-btn" class="chip-btn">닫기</button>
       </div>
       <div class="modal-body">
-        <input id="pin-input" type="password" class="field" placeholder="비밀번호를 입력하세요" />
+        <input id="pin-input" type="password" class="field" placeholder="암구호를 입력하세요" />
         <div id="pin-err" style="font-size:12px;color:#fca5a5;min-height:16px;"></div>
         <button type="button" id="pin-submit-btn" class="chip-btn is-active">입장하기</button>
       </div>
@@ -1364,7 +1365,7 @@
   </div>
 
   <script>
-    const WRITER_PIN = "1234";
+    const WRITER_PIN = "062305";
     const KEYS = {
       CUSTOM_PARTS: "kwh_custom_parts",
       CUSTOM_EPS: "kwh_custom_eps",
@@ -1399,7 +1400,7 @@
         num: "01",
         tag: "1부 │ FILE 01-13",
         title: "집요한 남자",
-        desc: "1981년 8월 여천. 플레어 스택이 타오르는 공단 끝자락, 세상보다 0.2초 늦게 소리를 듣는 수리공의 은신처로 정체불명의 금발 사내가 걸어 들어온다.",
+        desc: "녹슨 셔터, 뜨거운 아스팔트. 그 누구의 기억에도 남지 않으려 애쓰던 무더운 여름날에, 낯선 온도와 예기치 않은 거래가 얼굴에 날아들었다.",
         color: "#e69f5c",
         episodes: []
       },
@@ -1408,7 +1409,7 @@
         num: "02",
         tag: "2부 │ FILE 14-22",
         title: "기묘한 여자",
-        desc: "지워진 이름들을 밀랍 원지에 새기는 지하의 기록자. 폭우 속 밤열차와 끊긴 전파 너머, 엇갈린 신호들이 하나의 참사로 수렴한다.",
+        desc: "사라진 것들을 기록하는 일은 대개 어둠 속에서 이루어진다. 젖은 밤공기와 끊긴 호출 너머, 끝내 누구도 서로의 진짜 얼굴을 보지 못한 채 밤이 깊어 간다.",
         color: "#8fb8de",
         episodes: []
       },
@@ -1417,7 +1418,7 @@
         num: "03",
         tag: "3부 │ FILE 23-30",
         title: "교만한 남자",
-        desc: "서쪽 화기를 막아 세운 남해안 외딴섬의 방조제. 만세력에 갇힌 권력의 연회 한가운데로, 오차 없는 역산 회로가 침투한다.",
+        desc: "가진 것이 많을수록 인간은 보이지 않는 징조에 매달린다. 남해의 짠 바람이 들이치는 높다란 연회장 아래, 밀려 있던 대가가 서서히 수면 위로 떠오른다.",
         color: "#e07a7a",
         episodes: []
       },
@@ -1426,7 +1427,7 @@
         num: "04",
         tag: "4부 │ FILE 31-35",
         title: "미련한 남자",
-        desc: "무너지는 방조제와 침묵 속의 탈출, 그리고 국가가 세 줄의 보도지침으로 덮어 버린 여름. 지워진 자리 끝에 남는 단 하나의 서명.",
+        desc: "어떤 말은 끝내 번역되지 못한 채 계절 속에 남는다. 국가가 지우려 했던 그해 여름의 끝에서, 긁어 새긴 메아리가 돌아온다.",
         color: "#d8d4c8",
         episodes: []
       }
@@ -2400,7 +2401,7 @@
     document.getElementById("open-lore-btn").addEventListener("click", () => { renderLore(); document.getElementById("lore-modal").classList.add("is-open"); });
     document.getElementById("lore-close-btn").addEventListener("click", () => document.getElementById("lore-modal").classList.remove("is-open"));
 
-    /* ==================== WRITER STUDIO (PIN 1234) ==================== */
+    /* ==================== WRITER STUDIO (PIN 062305) ==================== */
     document.getElementById("open-writer-btn").addEventListener("click", () => {
       document.getElementById("pin-err").textContent = "";
       document.getElementById("pin-input").value = "";

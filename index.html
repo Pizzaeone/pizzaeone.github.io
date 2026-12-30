@@ -229,9 +229,29 @@
         inset 1px 0 0 rgba(255, 255, 255, 0.24);
     }
     .folder-card.is-sealed {
-      cursor: not-allowed;
+      cursor: pointer;
       filter: saturate(0.45);
       opacity: 0.78;
+    }
+    .folder-card.is-sealed .spine-title {
+      display: none;
+    }
+    @keyframes sealedShakeDesktop {
+      0%, 100% { transform: rotateY(-14deg) rotateX(2deg) skewY(-1deg) translateX(0); }
+      20% { transform: rotateY(-14deg) rotateX(2deg) skewY(-1deg) translateX(-4px) rotateZ(-0.6deg); }
+      40% { transform: rotateY(-14deg) rotateX(2deg) skewY(-1deg) translateX(4px) rotateZ(0.6deg); }
+      60% { transform: rotateY(-14deg) rotateX(2deg) skewY(-1deg) translateX(-3px) rotateZ(-0.4deg); }
+      80% { transform: rotateY(-14deg) rotateX(2deg) skewY(-1deg) translateX(2px) rotateZ(0.3deg); }
+    }
+    @keyframes sealedShakeMobile {
+      0%, 100% { transform: translateZ(0) rotateX(5deg) translateX(0); }
+      20% { transform: translateZ(0) rotateX(5deg) translateX(-5px); }
+      40% { transform: translateZ(0) rotateX(5deg) translateX(5px); }
+      60% { transform: translateZ(0) rotateX(5deg) translateX(-3px); }
+      80% { transform: translateZ(0) rotateX(5deg) translateX(2px); }
+    }
+    .folder-card.is-sealed.is-shaking {
+      animation: sealedShakeDesktop 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
 
     /* Index Tab on right edge */
@@ -515,6 +535,9 @@
         padding: 18px 18px 16px;
       }
       .spine-title { writing-mode: horizontal-tb; }
+      .folder-card.is-sealed.is-shaking {
+        animation: sealedShakeMobile 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      }
       .folder-content {
         padding: 18px 16px;
         animation: dossierSlideFromBottom 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
@@ -2151,9 +2174,8 @@
                 <textarea id="new-part-desc" class="field" rows="2" placeholder="부제 / 소개 문구"></textarea>
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                   <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;white-space:nowrap;">
-                    <input id="new-part-sealed" type="checkbox" style="width:auto;" /> 🔒 봉인(잠금)
+                    <input id="new-part-sealed" type="checkbox" style="width:auto;" /> 🔒 봉인(잠금 — 제목 숨김)
                   </label>
-                  <input id="new-part-sealed-note" class="field" placeholder="봉인 안내문 (예: 1부 완결 후 공개)" style="flex:1;min-width:140px;" />
                 </div>
                 <div style="display:flex;gap:6px;justify-content:flex-end;">
                   <button type="button" id="cancel-part-edit-btn" class="chip-btn" style="display:none;">취소</button>
@@ -2372,8 +2394,7 @@
         </div>
 
         <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;">
-          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input id="pdf-inc-hl" type="checkbox" checked style="width:auto;" /> 본문 형광펜 + 밑줄 주석</label>
-          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input id="pdf-inc-rating" type="checkbox" checked style="width:auto;" /> 열람 후기(별점)</label>
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input id="pdf-inc-hl" type="checkbox" checked style="width:auto;" /> 본문 형광펜 + 본문 사이 주석</label>
           <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input id="pdf-inc-comments" type="checkbox" checked style="width:auto;" /> 열람 기록 · 회신</label>
           <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input id="pdf-inc-memos" type="checkbox" checked style="width:auto;" /> 열람자 메모</label>
           <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input id="pdf-inc-authornote" type="checkbox" checked style="width:auto;" /> 기록자 추기</label>
@@ -3301,22 +3322,22 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
           spineNum.style.color = isSealed ? "#fbbf24" : color;
         }
         const spineTitle = card.querySelector(".spine-title");
-        if (spineTitle) spineTitle.textContent = part.title;
+        if (spineTitle) spineTitle.textContent = isSealed ? "" : part.title;
 
         const partTag = card.querySelector(".folder-part-tag");
         if (partTag) {
-          partTag.textContent = part.tag || `PART ${part.num}`;
+          partTag.textContent = isSealed ? "" : (part.tag || `PART ${part.num}`);
           partTag.style.color = color;
         }
         const partTitle = card.querySelector(".folder-part-title");
-        if (partTitle) partTitle.textContent = part.title;
+        if (partTitle) partTitle.textContent = isSealed ? "" : part.title;
         const partDesc = card.querySelector(".folder-part-desc");
-        if (partDesc) partDesc.textContent = part.desc || "";
+        if (partDesc) partDesc.textContent = isSealed ? "" : (part.desc || "");
 
         const epList = card.querySelector(".ep-list");
         if (epList) {
           if (isSealed) {
-            epList.innerHTML = `<div class="folder-sealed-notice">🔒 <strong>봉인된 조사철</strong><br/>${escapeHtml(part.sealedNote || "추후 공개 예정입니다.")}</div>`;
+            epList.innerHTML = "";
             return;
           }
           const eps = (part.episodes || []).filter((e) => !e.isDraft);
@@ -3366,25 +3387,28 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         return;
       }
 
-      deck.innerHTML = PARTS.map((part) => `
-        <article class="folder-card" data-part-id="${escapeHtml(part.id)}">
-          <div class="folder-tab">${escapeHtml(part.num)}</div>
+      deck.innerHTML = PARTS.map((part) => {
+        const sealed = Boolean(part.sealed);
+        return `
+        <article class="folder-card ${sealed ? "is-sealed" : ""}" data-part-id="${escapeHtml(part.id)}">
+          <div class="folder-tab">${sealed ? "🔒" : escapeHtml(part.num)}</div>
           <div class="folder-spine">
-            <span class="spine-num">${escapeHtml(part.num)}</span>
-            <span class="spine-title">${escapeHtml(part.title)}</span>
+            <span class="spine-num">${sealed ? `🔒 ${escapeHtml(part.num)}` : escapeHtml(part.num)}</span>
+            <span class="spine-title">${sealed ? "" : escapeHtml(part.title)}</span>
           </div>
           <div class="folder-content">
             <div class="folder-head">
               <div>
-                <div class="folder-part-tag">${escapeHtml(part.tag || `PART ${part.num}`)}</div>
-                <h2 class="folder-part-title">${escapeHtml(part.title)}</h2>
-                <p class="folder-part-desc">${escapeHtml(part.desc || "")}</p>
+                <div class="folder-part-tag">${sealed ? "" : escapeHtml(part.tag || `PART ${part.num}`)}</div>
+                <h2 class="folder-part-title">${sealed ? "" : escapeHtml(part.title)}</h2>
+                <p class="folder-part-desc">${sealed ? "" : escapeHtml(part.desc || "")}</p>
               </div>
             </div>
             <div class="ep-list"></div>
           </div>
         </article>
-      `).join("");
+      `;
+      }).join("");
 
       deck.querySelectorAll(".folder-card").forEach((card, i) => {
         syncCard(card, PARTS[i], i);
@@ -3393,7 +3417,11 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
           const p = PARTS.find((x) => x.id === card.dataset.partId);
           if (!p) return;
           if (p.sealed) {
-            showUnlockToast("🔒 봉인된 조사철", p.sealedNote || `${p.title} — 추후 공개 예정입니다.`);
+            card.classList.remove("is-shaking");
+            void card.offsetWidth;
+            card.classList.add("is-shaking");
+            clearTimeout(card._shakeTimer);
+            card._shakeTimer = setTimeout(() => card.classList.remove("is-shaking"), 420);
             return;
           }
           if (state.openPartId !== p.id) {
@@ -3900,36 +3928,149 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       });
     }
 
+    const HL_SKIP_SELECTOR = ".scene-anchor-inline, .writer-tag-pill, .redact-bar, .pdf-hl-num, .pdf-fn-sup, .pdf-inline-notes";
+
+    function collectParagraphTextRuns(para) {
+      const runs = [];
+      let total = 0;
+      const walker = document.createTreeWalker(para, NodeFilter.SHOW_TEXT, null);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.parentElement && node.parentElement.closest(HL_SKIP_SELECTOR)) continue;
+        const val = node.nodeValue || "";
+        if (!val.length) continue;
+        runs.push({ node, start: total, end: total + val.length, text: val });
+        total += val.length;
+      }
+      return { runs, fullText: runs.map((r) => r.text).join(""), total };
+    }
+
+    function pointToParaOffset(para, runsInfo, container, offset) {
+      const { runs, total } = runsInfo;
+      if (!runs.length) return 0;
+      const pt = document.createRange();
+      try {
+        pt.setStart(container, offset);
+        pt.collapse(true);
+      } catch {
+        return 0;
+      }
+      for (let i = 0; i < runs.length; i++) {
+        const r = runs[i];
+        if (r.node === container) {
+          return r.start + Math.max(0, Math.min(offset, r.text.length));
+        }
+        try {
+          if (pt.comparePoint(r.node, 0) >= 0) {
+            return r.start;
+          }
+        } catch {}
+      }
+      return total;
+    }
+
+    function resolveHighlightOffset(fullText, hl, usedPositions) {
+      const target = String(hl.text || "");
+      if (!target) return -1;
+      const hasStart = typeof hl.start === "number" && Number.isFinite(hl.start) && hl.start >= 0;
+      if (hasStart) {
+        if (fullText.slice(hl.start, hl.start + target.length) === target) {
+          return hl.start;
+        }
+        // Fallback: closest occurrence to saved start offset (resilient to minor edits)
+        let best = -1;
+        let bestDist = Infinity;
+        let from = 0;
+        while (from <= fullText.length) {
+          const idx = fullText.indexOf(target, from);
+          if (idx === -1) break;
+          const dist = Math.abs(idx - hl.start);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = idx;
+          }
+          from = idx + 1;
+        }
+        return best;
+      }
+      // Legacy highlight without start offset
+      let from = 0;
+      let firstMatch = -1;
+      while (from <= fullText.length) {
+        const idx = fullText.indexOf(target, from);
+        if (idx === -1) break;
+        if (firstMatch === -1) firstMatch = idx;
+        if (!usedPositions || !usedPositions.has(idx)) {
+          if (usedPositions) usedPositions.add(idx);
+          return idx;
+        }
+        from = idx + target.length;
+      }
+      return firstMatch;
+    }
+
+    function wrapParagraphRange(para, startOffset, endOffset, createMark) {
+      const { runs } = collectParagraphTextRuns(para);
+      const targets = [];
+      for (let i = 0; i < runs.length; i++) {
+        const r = runs[i];
+        if (r.end <= startOffset || r.start >= endOffset) continue;
+        const localStart = Math.max(0, startOffset - r.start);
+        const localEnd = Math.min(r.text.length, endOffset - r.start);
+        if (localStart < localEnd) {
+          targets.push({ node: r.node, localStart, localEnd });
+        }
+      }
+      let lastMark = null;
+      targets.forEach(({ node, localStart, localEnd }) => {
+        try {
+          const range = document.createRange();
+          range.setStart(node, localStart);
+          range.setEnd(node, localEnd);
+          const mark = createMark();
+          range.surroundContents(mark);
+          lastMark = mark;
+        } catch {}
+      });
+      return lastMark;
+    }
+
     function applyHighlightsToContainer(container, epId) {
       const allHls = readLS(KEYS.HLS, {});
       const epHls = Array.isArray(allHls[epId]) ? allHls[epId].filter((x) => x && x.text) : [];
       if (!epHls.length) return;
 
+      const byPara = new Map();
       epHls.forEach((hl) => {
-        const para = container.querySelector(`.reader-para[data-pidx="${hl.pidx}"]`);
+        const k = String(hl.pidx);
+        if (!byPara.has(k)) byPara.set(k, []);
+        byPara.get(k).push(hl);
+      });
+
+      byPara.forEach((hlList, pidxKey) => {
+        const para = container.querySelector(`.reader-para[data-pidx="${pidxKey}"]`);
         if (!para) return;
-        const target = hl.text;
-        const walker = document.createTreeWalker(para, NodeFilter.SHOW_TEXT, null);
-        let node;
-        while ((node = walker.nextNode())) {
-          if (node.parentElement && node.parentElement.closest(".scene-anchor-inline, .writer-tag-pill, mark.hl-mark, .redact-bar")) continue;
-          const idx = node.nodeValue.indexOf(target);
-          if (idx !== -1) {
-            const range = document.createRange();
-            range.setStart(node, idx);
-            range.setEnd(node, idx + target.length);
+        const { fullText } = collectParagraphTextRuns(para);
+        const usedLegacy = new Set();
+        const resolved = hlList
+          .map((hl) => ({ hl, start: resolveHighlightOffset(fullText, hl, usedLegacy) }))
+          .filter((x) => x.start !== -1)
+          .sort((a, b) => a.start - b.start);
+
+        resolved.forEach(({ hl, start }) => {
+          const end = start + hl.text.length;
+          const c = /^#[0-9a-fA-F]{6}$/.test(hl.color || "") ? hl.color : getMyReaderColor();
+          wrapParagraphRange(para, start, end, () => {
             const mark = document.createElement("mark");
             mark.className = "hl-mark";
             mark.dataset.hlId = hl.id;
-            const c = /^#[0-9a-fA-F]{6}$/.test(hl.color || "") ? hl.color : getMyReaderColor();
             mark.style.setProperty("--hl-custom-color", c);
             mark.style.setProperty("--hl-custom-bg", hexToRgba(c, 0.28));
             if (hl.memo) mark.title = hl.memo;
-            range.surroundContents(mark);
             mark.addEventListener("click", openMemoModal);
-            break;
-          }
-        }
+            return mark;
+          });
+        });
       });
     }
 
@@ -3938,7 +4079,6 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       let found = getAllEpisodes(true).find((x) => x.id === epId);
       if (!found) return;
       if (found.part && found.part.sealed && !isWriterAuthed) {
-        showUnlockToast("🔒 봉인된 조사철", found.part.sealedNote || "추후 공개 예정입니다.");
         return;
       }
       if (found.isPreview && !isPreviewUnlocked(found)) {
@@ -4162,13 +4302,25 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
     function captureTextSelection() {
       if (!state.hlMode) return;
       const sel = window.getSelection();
-      if (!sel || sel.isCollapsed) return;
-      const text = sel.toString().trim();
-      if (!text) return;
-      const anchor = sel.anchorNode && sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
-      const para = anchor && anchor.closest ? anchor.closest(".reader-para") : null;
+      if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+      const startEl = range.startContainer && range.startContainer.nodeType === 3 ? range.startContainer.parentElement : range.startContainer;
+      const para = startEl && startEl.closest ? startEl.closest(".reader-para") : null;
       if (!para) return;
-      pendingSelection = { pidx: Number(para.dataset.pidx), text };
+      const runsInfo = collectParagraphTextRuns(para);
+      let rawStart = pointToParaOffset(para, runsInfo, range.startContainer, range.startOffset);
+      let rawEnd = pointToParaOffset(para, runsInfo, range.endContainer, range.endOffset);
+      if (rawEnd < rawStart) { const tmp = rawStart; rawStart = rawEnd; rawEnd = tmp; }
+      const rawSub = runsInfo.fullText.slice(rawStart, rawEnd);
+      const trimmed = rawSub.trim();
+      if (!trimmed) return;
+      const lead = rawSub.length - rawSub.trimStart().length;
+      const trail = rawSub.length - rawSub.trimEnd().length;
+      const start = rawStart + lead;
+      const end = rawEnd - trail;
+      const text = runsInfo.fullText.slice(start, end);
+      if (!text) return;
+      pendingSelection = { pidx: Number(para.dataset.pidx), text, start, end };
       document.getElementById("hl-bar-preview").textContent = `발췌 구절: "${text}"`;
       document.getElementById("hl-memo-input").value = "";
       document.getElementById("hl-bar").classList.add("is-open");
@@ -4199,6 +4351,8 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       const hlObj = {
         id: `hl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         pidx: pendingSelection.pidx,
+        start: pendingSelection.start,
+        end: pendingSelection.end,
         text: pendingSelection.text,
         memo,
         color: myColor,
@@ -5095,7 +5249,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
 
     function resetPartForm() {
       editingPartId = null;
-      ["new-part-title", "new-part-tag", "new-part-desc", "new-part-sealed-note"].forEach((id) => {
+      ["new-part-title", "new-part-tag", "new-part-desc"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.value = "";
       });
@@ -5200,7 +5354,6 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
           document.getElementById("new-part-desc").value = part.desc || "";
           document.getElementById("new-part-color").value = /^#[0-9a-fA-F]{6}$/.test(part.color || "") ? part.color : "#60a5fa";
           document.getElementById("new-part-sealed").checked = Boolean(part.sealed);
-          document.getElementById("new-part-sealed-note").value = part.sealedNote || "";
           document.getElementById("add-part-btn").textContent = "부 수정 저장";
           document.getElementById("cancel-part-edit-btn").style.display = "inline-flex";
         });
@@ -5491,7 +5644,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       const tag = document.getElementById("new-part-tag").value.trim();
       const desc = document.getElementById("new-part-desc").value.trim();
       const sealed = document.getElementById("new-part-sealed").checked;
-      const sealedNote = document.getElementById("new-part-sealed-note").value.trim();
+      const sealedNote = "";
 
       if (editingPartId) {
         const target = PARTS.find((p) => p.id === editingPartId);
@@ -6209,7 +6362,6 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         (c.replies || []).forEach((rep) => register(rep.voterId, rep.readerColor, rep.author));
       });
       (data.readerMemos || []).forEach((m) => register(m.voterId, m.readerColor, m.author));
-      (data.ratings || []).forEach((rt) => register(rt.voterId, rt.readerColor, rt.author));
       return map;
     }
 
@@ -6260,7 +6412,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
 
     async function loadExchangeData() {
       const summaryEl = document.getElementById("pdf-cloud-summary");
-      if (summaryEl) summaryEl.textContent = "클라우드에서 모든 독자의 밑줄·주석·댓글·별점·메모를 불러오는 중...";
+      if (summaryEl) summaryEl.textContent = "클라우드에서 모든 독자의 형광펜·주석·댓글·메모를 불러오는 중...";
       let raw = { readers: [], ratings: [], comments: [], highlights: [], readerMemos: [] };
       if (window.KWH_CLOUD && window.KWH_CLOUD.fetchAllExchangeData) {
         try {
@@ -6274,7 +6426,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
 
       const readerList = Object.values(exchangeCache.registry);
       if (summaryEl) {
-        summaryEl.innerHTML = `참여 독자 <strong>${readerList.length}명</strong> · 별점 <strong>${exchangeCache.ratings.length}건</strong> · 댓글 <strong>${exchangeCache.comments.length}건</strong> · 밑줄/주석 <strong>${exchangeCache.highlights.length}건</strong> · 열람자 메모 <strong>${exchangeCache.readerMemos.length}건</strong>`;
+        summaryEl.innerHTML = `참여 독자 <strong>${readerList.length}명</strong> · 형광펜/주석 <strong>${exchangeCache.highlights.length}건</strong> · 댓글 <strong>${exchangeCache.comments.length}건</strong> · 열람자 메모 <strong>${exchangeCache.readerMemos.length}건</strong>`;
       }
       const leg = document.getElementById("pdf-reader-legend");
       if (leg) {
@@ -6386,131 +6538,169 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         const n = epFnList.length + 1;
         epFnList.push({ n, w, d });
         const span = document.createElement("span");
-        span.innerHTML = `<span style="border-bottom:1px dotted #9a7b2c;">${escapeHtml(w)}</span><sup style="font-size:9px;color:#8a6d1b;">[각주${n}]</sup>`;
+        span.className = "pdf-fn-term";
+        span.innerHTML = `<span style="border-bottom:1px dotted #9a7b2c;">${escapeHtml(w)}</span><sup class="pdf-fn-sup" style="font-size:8.5px;color:#8a6d1b;">[각주${n}]</sup>`;
         btn.replaceWith(span);
       });
 
-      epHighlights.forEach((hl, idx) => {
-        const para = temp.querySelector(`.reader-para[data-pidx="${hl.pidx}"]`);
-        if (!para || !hl.text) return;
-        const target = hl.text;
-        const rInfo = registry[String(hl.voterId || "local")] || { color: hl.readerColor || hl.color || "#eab308", label: hl.author || "열람자" };
-        const color = /^#[0-9a-fA-F]{6}$/.test(hl.readerColor || hl.color || "") ? (hl.readerColor || hl.color) : rInfo.color;
-        const walker = document.createTreeWalker(para, NodeFilter.SHOW_TEXT, null);
-        let node;
-        while ((node = walker.nextNode())) {
-          if (node.parentElement && node.parentElement.closest(".scene-anchor-inline, .pdf-hl-num, .redact-bar")) continue;
-          const pos = node.nodeValue.indexOf(target);
-          if (pos !== -1) {
-            try {
-              const range = document.createRange();
-              range.setStart(node, pos);
-              range.setEnd(node, pos + target.length);
+      // Group highlights by paragraph so annotations sit right between paragraphs like analog exchange reading
+      const byPara = new Map();
+      epHighlights.forEach((hl) => {
+        if (!hl || !hl.text) return;
+        const k = String(hl.pidx);
+        if (!byPara.has(k)) byPara.set(k, []);
+        byPara.get(k).push(hl);
+      });
+
+      const orphanNotes = [];
+      let noteCounter = 0;
+
+      const paraList = Array.from(temp.querySelectorAll(".reader-para"));
+      const matchedPidx = new Set();
+
+      paraList.forEach((para) => {
+        const pidxKey = String(para.dataset.pidx);
+        const rawList = byPara.get(pidxKey);
+        if (!rawList || !rawList.length) return;
+        matchedPidx.add(pidxKey);
+
+        const { fullText } = collectParagraphTextRuns(para);
+        const usedLegacy = new Set();
+        const items = rawList.map((hl) => {
+          const rInfo = registry[String(hl.voterId || "local")] || { color: hl.readerColor || hl.color || "#eab308", label: hl.author || "열람자" };
+          const col = /^#[0-9a-fA-F]{6}$/.test(hl.readerColor || hl.color || "") ? (hl.readerColor || hl.color) : rInfo.color;
+          const name = (hl.author && hl.author !== "익명") ? hl.author : rInfo.label;
+          const start = resolveHighlightOffset(fullText, hl, usedLegacy);
+          return { hl, col, name, start };
+        });
+
+        items.sort((a, b) => {
+          const sa = a.start >= 0 ? a.start : 999999;
+          const sb = b.start >= 0 ? b.start : 999999;
+          return sa - sb;
+        });
+
+        const paraMemoCards = [];
+
+        items.forEach(({ hl, col, name, start }) => {
+          const hasMemo = Boolean((hl.memo || "").trim());
+          let myNoteNum = null;
+          if (hasMemo) {
+            noteCounter += 1;
+            myNoteNum = noteCounter;
+          }
+
+          if (start !== -1) {
+            const end = start + hl.text.length;
+            const lastMark = wrapParagraphRange(para, start, end, () => {
               const mark = document.createElement("mark");
               mark.className = "pdf-hl";
-              mark.style.background = hexToRgba(color, 0.24);
-              mark.style.borderBottom = `2px solid ${color}`;
+              mark.style.background = hexToRgba(col, 0.25);
+              mark.style.borderBottom = `2px solid ${col}`;
               mark.style.padding = "0 2px";
               mark.style.borderRadius = "2px";
-              range.surroundContents(mark);
+              return mark;
+            });
+            if (lastMark) {
               const sup = document.createElement("sup");
-              sup.className = "pdf-hl-num";
-              sup.textContent = `[${idx + 1}]`;
-              sup.style.color = color;
-              sup.style.fontWeight = "700";
-              sup.style.fontSize = "9px";
-              sup.style.marginLeft = "1px";
-              mark.after(sup);
-            } catch {}
-            break;
+              sup.className = hasMemo ? "pdf-hl-num" : "pdf-hl-num pdf-hl-only";
+              sup.textContent = hasMemo ? `[${myNoteNum}]` : `·${name}`;
+              sup.style.color = col;
+              lastMark.after(sup);
+            }
           }
+
+          if (hasMemo) {
+            const quoteText = hl.text.length > 42 ? `${hl.text.slice(0, 42)}…` : hl.text;
+            paraMemoCards.push(`
+              <div class="pdf-inline-note" style="border-left-color:${escapeHtml(col)};background:${hexToRgba(col, 0.08)};">
+                <div class="pdf-in-head">
+                  <span class="pdf-in-badge" style="background:${escapeHtml(col)};">${myNoteNum}</span>
+                  <strong class="pdf-in-author" style="color:${escapeHtml(col)};">${escapeHtml(name)}</strong>
+                  <span class="pdf-in-quote" style="background:${hexToRgba(col, 0.20)};">“${escapeHtml(quoteText)}”</span>
+                </div>
+                <div class="pdf-in-memo">${escapeHtml(hl.memo.trim())}</div>
+              </div>
+            `);
+          }
+        });
+
+        if (paraMemoCards.length) {
+          const aside = document.createElement("aside");
+          aside.className = "pdf-inline-notes";
+          aside.innerHTML = paraMemoCards.join("");
+          para.insertAdjacentElement("afterend", aside);
         }
       });
 
-      let fnHtml = "";
-      if (epFnList.length) {
-        fnHtml = `<div class="pdf-fn-box"><div class="pdf-sec-label">본문 각주</div>${epFnList.map((f) => `<div><strong>[각주${f.n}] ${escapeHtml(f.w)}</strong> — ${escapeHtml(f.d)}</div>`).join("")}</div>`;
+      // Keep any highlight whose paragraph no longer exists due to later edits
+      byPara.forEach((rawList, pidxKey) => {
+        if (matchedPidx.has(pidxKey)) return;
+        rawList.forEach((hl) => {
+          if (!(hl.memo || "").trim()) return;
+          const rInfo = registry[String(hl.voterId || "local")] || { color: hl.readerColor || hl.color || "#eab308", label: hl.author || "열람자" };
+          const col = /^#[0-9a-fA-F]{6}$/.test(hl.readerColor || hl.color || "") ? (hl.readerColor || hl.color) : rInfo.color;
+          const name = (hl.author && hl.author !== "익명") ? hl.author : rInfo.label;
+          noteCounter += 1;
+          orphanNotes.push(`
+            <div class="pdf-inline-note" style="border-left-color:${escapeHtml(col)};background:${hexToRgba(col, 0.08)};">
+              <div class="pdf-in-head">
+                <span class="pdf-in-badge" style="background:${escapeHtml(col)};">${noteCounter}</span>
+                <strong class="pdf-in-author" style="color:${escapeHtml(col)};">${escapeHtml(name)}</strong>
+                <span class="pdf-in-quote" style="background:${hexToRgba(col, 0.20)};">“${escapeHtml(hl.text)}”</span>
+              </div>
+              <div class="pdf-in-memo">${escapeHtml(hl.memo.trim())}</div>
+            </div>
+          `);
+        });
+      });
+
+      let extraHtml = "";
+      if (orphanNotes.length) {
+        extraHtml += `<aside class="pdf-inline-notes" style="margin-top:16px;"><div class="pdf-sec-label">추가 밑줄 주석</div>${orphanNotes.join("")}</aside>`;
       }
-      return temp.innerHTML + fnHtml;
+      if (epFnList.length) {
+        extraHtml += `<div class="pdf-fn-box"><div class="pdf-sec-label">본문 각주</div>${epFnList.map((f) => `<div><strong>[각주${f.n}] ${escapeHtml(f.w)}</strong> — ${escapeHtml(f.d)}</div>`).join("")}</div>`;
+      }
+      return temp.innerHTML + extraHtml;
     }
 
     function buildVolumeBookHtml(vol, totalVols) {
-      const data = exchangeCache || { ratings: [], comments: [], highlights: [], readerMemos: [], registry: {} };
+      const data = exchangeCache || { comments: [], highlights: [], readerMemos: [], registry: {} };
       const registry = data.registry || {};
       const paper = document.getElementById("pdf-paper-size")?.value || "A5";
       const incHl = document.getElementById("pdf-inc-hl")?.checked;
-      const incRating = document.getElementById("pdf-inc-rating")?.checked;
       const incComments = document.getElementById("pdf-inc-comments")?.checked;
       const incMemos = document.getElementById("pdf-inc-memos")?.checked;
       const incAuthorNote = document.getElementById("pdf-inc-authornote")?.checked;
 
       const volEpIds = new Set(vol.episodes.map((e) => e.id));
       const volReaderIds = new Set();
-      (data.highlights || []).forEach((h) => { if (volEpIds.has(h.epId)) volReaderIds.add(String(h.voterId || "local")); });
-      (data.comments || []).forEach((c) => {
+      if (incHl) (data.highlights || []).forEach((h) => { if (volEpIds.has(h.epId)) volReaderIds.add(String(h.voterId || "local")); });
+      if (incComments) (data.comments || []).forEach((c) => {
         if (volEpIds.has(c.epId)) {
           volReaderIds.add(String(c.voterId || "local"));
           (c.replies || []).forEach((r) => volReaderIds.add(String(r.voterId || "local")));
         }
       });
-      (data.readerMemos || []).forEach((m) => { if (volEpIds.has(m.epId)) volReaderIds.add(String(m.voterId || "local")); });
-      (data.ratings || []).forEach((rt) => { if (volEpIds.has(rt.epId)) volReaderIds.add(String(rt.voterId || "local")); });
+      if (incMemos) (data.readerMemos || []).forEach((m) => { if (volEpIds.has(m.epId)) volReaderIds.add(String(m.voterId || "local")); });
 
       const legendReaders = [...volReaderIds].map((id) => registry[id]).filter(Boolean);
       const exportDate = new Date().toLocaleDateString("ko-KR");
 
-      const tocHtml = vol.episodes.map((ep) => `
+      const tocHtml = vol.episodes.map((ep, idx) => `
         <div class="toc-row">
-          <span><span class="toc-part" style="color:${escapeHtml(ep.part.color || "#555")};">[${escapeHtml(ep.part.num)}]</span> <strong>${escapeHtml(ep.epLabel)}</strong> · ${escapeHtml(ep.title)}</span>
+          <span><span class="toc-idx">${String(idx + 1).padStart(2, "0")}</span> <span class="toc-part" style="color:${escapeHtml(ep.part.color || "#555")};">[${escapeHtml(ep.part.num)}]</span> <strong>${escapeHtml(ep.epLabel)}</strong> · ${escapeHtml(ep.title)}</span>
           <span class="toc-meta">${(ep.text || "").length.toLocaleString()}자</span>
         </div>
       `).join("");
 
-      const chaptersHtml = vol.episodes.map((ep) => {
+      const chaptersHtml = vol.episodes.map((ep, idx) => {
         const epHls = incHl ? (data.highlights || []).filter((h) => h.epId === ep.id && h.text) : [];
-        const epRatings = incRating ? (data.ratings || []).filter((r) => r.epId === ep.id && typeof r.score === "number") : [];
         const epComments = incComments ? (data.comments || []).filter((c) => c.epId === ep.id) : [];
         const epMemos = incMemos ? (data.readerMemos || []).filter((m) => m.epId === ep.id && m.text && m.text.trim()) : [];
 
         const bodyHtml = renderPdfEpisodeBodyWithMultiHighlights(ep, epHls, registry);
-        const avgRating = epRatings.length
-          ? (epRatings.reduce((a, b) => a + b.score, 0) / epRatings.length).toFixed(1)
-          : null;
-
-        const hlSection = epHls.length ? `
-          <div class="ex-box">
-            <div class="ex-box-title">🖍️ 형광펜 발췌 · 밑줄 주석 (${epHls.length})</div>
-            ${epHls.map((h, idx) => {
-              const rInfo = registry[String(h.voterId || "local")] || { color: h.readerColor || h.color || "#eab308", label: h.author || "열람자" };
-              const col = /^#[0-9a-fA-F]{6}$/.test(h.readerColor || h.color || "") ? (h.readerColor || h.color) : rInfo.color;
-              const name = (h.author && h.author !== "익명") ? h.author : rInfo.label;
-              return `
-                <div class="ex-card" style="border-left:3.5px solid ${escapeHtml(col)};background:${hexToRgba(col, 0.08)};">
-                  <div class="ex-card-head">
-                    <span class="ex-num" style="background:${escapeHtml(col)};">[${idx + 1}]</span>
-                    <strong style="color:${escapeHtml(col)};">${escapeHtml(name)}</strong>
-                  </div>
-                  <div class="ex-quote">“${escapeHtml(h.text)}”</div>
-                  ${h.memo ? `<div class="ex-note">↳ ${escapeHtml(h.memo)}</div>` : ""}
-                </div>
-              `;
-            }).join("")}
-          </div>
-        ` : "";
-
-        const ratingSection = epRatings.length ? `
-          <div class="ex-box">
-            <div class="ex-box-title">★ 열람 후기 · 별점 — 평균 ★ ${avgRating} / 5.0 (${epRatings.length}명)</div>
-            <div class="ex-rating-chips">
-              ${epRatings.map((rt) => {
-                const rInfo = registry[String(rt.voterId || "local")] || { color: rt.readerColor || "#eab308", label: rt.author || "열람자" };
-                const col = /^#[0-9a-fA-F]{6}$/.test(rt.readerColor || "") ? rt.readerColor : rInfo.color;
-                const name = (rt.author && rt.author !== "익명") ? rt.author : rInfo.label;
-                return `<span class="ex-chip" style="border-color:${escapeHtml(col)};"><span class="ex-dot" style="background:${escapeHtml(col)};"></span>${escapeHtml(name)} ★${rt.score}</span>`;
-              }).join("")}
-            </div>
-          </div>
-        ` : "";
 
         const commentSection = epComments.length ? `
           <div class="ex-box">
@@ -6568,22 +6758,29 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         const partColor = ep.part.color || "#333333";
         return `
           <article class="pdf-chapter">
-            <header class="pdf-ch-head" style="border-left:4px solid ${escapeHtml(partColor)};background:${hexToRgba(partColor, 0.08)};">
-              <div class="pdf-ch-part" style="color:${escapeHtml(partColor)};">${escapeHtml(ep.part.tag || `${ep.part.num}부`)} · ${escapeHtml(ep.part.title)}</div>
-              <h2 class="pdf-ch-title"><span class="pdf-ch-label">${escapeHtml(ep.epLabel)}</span> ${escapeHtml(ep.title)}${ep.deltaT ? ` <span class="pdf-dt-badge">[${escapeHtml(ep.deltaT.replace(/^\[|\]$/g, ""))}]</span>` : ""}</h2>
-              ${ep.date ? `<div class="pdf-ch-date">${escapeHtml(ep.date)}</div>` : ""}
+            <header class="pdf-ch-head" style="border-top:3px solid ${escapeHtml(partColor)};border-left:4px solid ${escapeHtml(partColor)};background:${hexToRgba(partColor, 0.08)};">
+              <div class="pdf-ch-toprow">
+                <span class="pdf-ch-part" style="color:${escapeHtml(partColor)};">${escapeHtml(ep.part.tag || `${ep.part.num}부`)} · ${escapeHtml(ep.part.title)}</span>
+                <span class="pdf-ch-index">FILE ${String(idx + 1).padStart(2, "0")} / ${String(vol.episodes.length).padStart(2, "0")}</span>
+              </div>
+              <h2 class="pdf-ch-title"><span class="pdf-ch-label" style="background:${escapeHtml(partColor)};">${escapeHtml(ep.epLabel)}</span> ${escapeHtml(ep.title)}</h2>
+              <div class="pdf-ch-meta">
+                ${ep.date ? `<span class="pdf-ch-date">${escapeHtml(ep.date)}</span>` : ""}
+                ${ep.deltaT ? `<span class="pdf-dt-badge">[${escapeHtml(ep.deltaT.replace(/^\[|\]$/g, ""))}]</span>` : ""}
+              </div>
             </header>
             <section class="pdf-prose" style="text-align:${escapeHtml(ep.align || "left")};">${bodyHtml}</section>
             ${noteSection}
-            ${(hlSection || ratingSection || commentSection || memoSection) ? `
+            ${(commentSection || memoSection) ? `
               <section class="pdf-exchange-wrap">
-                <div class="pdf-exchange-banner">EXCHANGE READING DOSSIER — 독자 교환 독서 기록</div>
-                ${hlSection}
-                ${ratingSection}
+                <div class="pdf-exchange-banner">EXCHANGE READING DOSSIER — 회차 후기 · 열람자 메모</div>
                 ${commentSection}
                 ${memoSection}
               </section>
             ` : ""}
+            <footer class="pdf-ch-end">
+              <span>END OF ${escapeHtml(ep.epLabel)} · ${escapeHtml(ep.title)}</span>
+            </footer>
           </article>
         `;
       }).join("");
@@ -6600,13 +6797,11 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
 <style>
   @page { size: ${pageSizeCss}; margin: 18mm 16mm 20mm 16mm; }
   * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-  body { margin: 0; font-family: "Noto Serif KR", Georgia, serif; color: #1a1917; background: #fff; font-size: ${baseFontPx}; line-height: 1.85; }
+  body { margin: 0; font-family: "Noto Serif KR", Georgia, serif; color: #1a1917; background: #e8e6e1; font-size: ${baseFontPx}; line-height: 1.88; }
   .print-bar { position: sticky; top: 0; z-index: 50; background: #14151a; color: #f1f1f5; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-family: "Noto Sans KR", sans-serif; font-size: 13px; }
   .print-bar button { background: #facc15; color: #14151a; border: none; border-radius: 999px; padding: 7px 16px; font-weight: 700; cursor: pointer; font-size: 12.5px; }
-  @media print { .print-bar { display: none !important; } }
-  .book-wrap { max-width: 720px; margin: 0 auto; padding: 24px 20px 60px; }
-  @media print { .book-wrap { max-width: none; padding: 0; } }
-  .cover { min-height: 78vh; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 26px; border: 1.5px solid #262626; border-radius: 6px; page-break-after: always; break-after: page; }
+  .book-wrap { max-width: 760px; margin: 0 auto; padding: 28px 20px 64px; }
+  .cover { min-height: 78vh; display: flex; flex-direction: column; justify-content: space-between; padding: 34px 32px; background: #fff; border: 1.5px solid #262626; border-radius: 6px; margin-bottom: 34px; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.10); }
   .cover-stamp { font-family: "Noto Sans KR", sans-serif; font-size: 9.5pt; letter-spacing: 0.16em; color: #666; border-bottom: 1px solid #d4d4d4; padding-bottom: 10px; }
   .cover-main { margin: auto 0; padding: 24px 0; }
   .cover-kicker { font-family: "Noto Sans KR", sans-serif; font-size: 10pt; font-weight: 700; color: #555; letter-spacing: 0.1em; }
@@ -6616,41 +6811,51 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
   .cover-legend { font-family: "Noto Sans KR", sans-serif; font-size: 8.8pt; border-top: 1px dashed #ccc; padding-top: 12px; }
   .legend-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .legend-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; border: 1px solid #ddd; }
-  .toc-page { page-break-after: always; break-after: page; padding: 8px 0; }
-  .toc-heading { font-family: "Noto Sans KR", sans-serif; font-size: 14pt; font-weight: 700; border-bottom: 2px solid #1a1917; padding-bottom: 8px; margin-bottom: 14px; }
-  .toc-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 0; border-bottom: 1px dotted #d4d4d4; font-family: "Noto Sans KR", sans-serif; font-size: 9.5pt; }
+  .toc-page { display: block; background: #fff; padding: 34px 36px; border: 1px solid #d6d3cd; border-radius: 4px; margin-bottom: 34px; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.08); page-break-before: always; break-before: page; }
+  .toc-heading { font-family: "Noto Sans KR", sans-serif; font-size: 14pt; font-weight: 700; border-bottom: 2px solid #1a1917; padding-bottom: 8px; margin: 0 0 14px; }
+  .toc-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 0; border-bottom: 1px dotted #d4d4d4; font-family: "Noto Sans KR", sans-serif; font-size: 9.5pt; }
+  .toc-idx { display: inline-block; width: 22px; color: #888; font-size: 8.5pt; font-weight: 700; }
   .toc-meta { color: #777; font-size: 8.5pt; white-space: nowrap; }
-  .pdf-chapter { page-break-after: always; break-after: page; }
-  .pdf-chapter:last-child { page-break-after: auto; break-after: auto; }
-  .pdf-ch-head { padding: 12px 14px; border-radius: 4px; margin-bottom: 20px; }
+  .pdf-chapter { display: block; background: #fff; padding: 36px 40px 30px; border: 1px solid #d6d3cd; border-radius: 4px; margin-bottom: 36px; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.08); page-break-before: always; break-before: page; }
+  .pdf-ch-head { padding: 14px 16px 13px; border-radius: 4px; margin-bottom: 24px; border-bottom: 2px double #bdb9b0; }
+  .pdf-ch-toprow { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
   .pdf-ch-part { font-family: "Noto Sans KR", sans-serif; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.08em; }
-  .pdf-ch-title { font-size: 15pt; margin: 4px 0 2px; line-height: 1.35; }
-  .pdf-ch-label { font-family: "Noto Sans KR", sans-serif; font-size: 9.5pt; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #1a1917; color: #fff; vertical-align: middle; margin-right: 6px; }
+  .pdf-ch-index { font-family: "Noto Sans KR", monospace; font-size: 8pt; font-weight: 700; color: #777; letter-spacing: 0.08em; }
+  .pdf-ch-title { font-size: 16pt; font-weight: 700; margin: 4px 0 6px; line-height: 1.38; color: #141311; }
+  .pdf-ch-label { display: inline-block; font-family: "Noto Sans KR", sans-serif; font-size: 9pt; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #1a1917; color: #fff; vertical-align: middle; margin-right: 6px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+  .pdf-ch-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .pdf-ch-date { font-family: "Noto Sans KR", sans-serif; font-size: 8.5pt; color: #666; }
-  .pdf-prose .reader-para { margin: 0 0 1em; white-space: pre-wrap; text-indent: 0; }
+  .pdf-prose .reader-para { margin: 0 0 1.05em; white-space: pre-wrap; text-indent: 0; }
   .pdf-prose .reader-figure { margin: 14px auto; text-align: center; break-inside: avoid; }
   .pdf-prose .reader-figure img { max-width: 100%; max-height: 45vh; border-radius: 6px; }
   .pdf-prose .reader-figure figcaption { font-family: "Noto Sans KR", sans-serif; font-size: 8.5pt; color: #666; margin-top: 4px; }
   .pdf-prose .scene-anchor, .pdf-prose .scene-anchor-only, .pdf-prose .scene-anchor-inline { display: none !important; }
+  /* Analog interlinear exchange-reading annotations right between paragraphs */
+  .pdf-hl-num { font-family: "Noto Sans KR", sans-serif; font-weight: 700; font-size: 8pt; margin-left: 2px; vertical-align: super; line-height: 0; }
+  .pdf-hl-only { font-size: 7.4pt; opacity: 0.9; }
+  .pdf-inline-notes { margin: -4px 0 15px 12px; display: flex; flex-direction: column; gap: 5px; }
+  .pdf-inline-note { border-left: 3px solid #999; border-radius: 0 6px 6px 0; padding: 6px 10px; font-family: "Noto Sans KR", sans-serif; font-size: 8.4pt; line-height: 1.55; break-inside: avoid; }
+  .pdf-in-head { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 2px; }
+  .pdf-in-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 999px; color: #fff; font-size: 7.2pt; font-weight: 700; }
+  .pdf-in-author { font-size: 8.2pt; font-weight: 700; }
+  .pdf-in-quote { font-family: "Noto Serif KR", serif; font-size: 7.9pt; color: #2b2926; padding: 0 5px; border-radius: 3px; }
+  .pdf-in-memo { color: #22201d; padding-left: 2px; white-space: pre-wrap; }
   .pdf-fn-box, .ex-author-note { margin-top: 18px; padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px; background: #faf9f6; font-family: "Noto Sans KR", sans-serif; font-size: 8.8pt; line-height: 1.6; break-inside: avoid; }
   .pdf-sec-label { font-weight: 700; font-size: 8.5pt; color: #555; margin-bottom: 4px; }
-  .pdf-exchange-wrap { margin-top: 24px; padding-top: 14px; border-top: 2px solid #1a1917; font-family: "Noto Sans KR", sans-serif; font-size: 9pt; line-height: 1.6; }
-  .pdf-exchange-banner { font-size: 8.5pt; font-weight: 700; letter-spacing: 0.14em; color: #555; margin-bottom: 12px; }
+  .pdf-exchange-wrap { margin-top: 22px; padding-top: 14px; border-top: 1.5px solid #1a1917; font-family: "Noto Sans KR", sans-serif; font-size: 9pt; line-height: 1.6; }
+  .pdf-exchange-banner { font-size: 8.2pt; font-weight: 700; letter-spacing: 0.14em; color: #555; margin-bottom: 11px; }
   .ex-box { margin-bottom: 14px; }
-  .ex-box-title { font-size: 9.5pt; font-weight: 700; margin-bottom: 7px; color: #1a1917; }
+  .ex-box-title { font-size: 9.2pt; font-weight: 700; margin-bottom: 7px; color: #1a1917; }
   .ex-card { border: 1px solid #e2e2e2; border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; break-inside: avoid; }
   .ex-card-head { display: flex; align-items: center; gap: 5px; font-size: 8.8pt; margin-bottom: 3px; flex-wrap: wrap; }
-  .ex-num { display: inline-block; color: #fff; font-size: 7.5pt; font-weight: 700; padding: 0 5px; border-radius: 999px; }
   .ex-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-  .ex-quote { font-family: "Noto Serif KR", serif; font-size: 9.2pt; color: #222; margin: 2px 0; }
-  .ex-note { font-size: 8.8pt; color: #333; margin-top: 3px; padding-left: 6px; }
   .ex-text { font-size: 9pt; color: #222; }
   .ex-reply { margin: 5px 0 0 10px; padding-left: 8px; border-left: 2px solid #ccc; font-size: 8.5pt; color: #444; display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; }
   .ex-writer-tag { font-size: 7.5pt; font-weight: 700; padding: 0 5px; border-radius: 999px; background: #fef08a; color: #713f12; border: 1px solid #eab308; }
   .ex-time { font-size: 7.8pt; color: #777; margin-left: auto; }
-  .ex-rating-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-  .ex-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 8.5pt; padding: 2px 8px; border-radius: 999px; border: 1px solid #ccc; }
-  .pdf-dt-badge { font-family: "Noto Sans KR", monospace; font-size: 8.5pt; font-weight: 700; color: #444; padding: 1px 6px; border: 1px solid #bbb; border-radius: 3px; vertical-align: middle; }
+  .pdf-ch-end { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 28px; padding-top: 10px; font-family: "Noto Sans KR", monospace; font-size: 7.8pt; font-weight: 700; letter-spacing: 0.14em; color: #888; break-inside: avoid; }
+  .pdf-ch-end::before, .pdf-ch-end::after { content: ""; flex: 1; max-width: 72px; height: 1px; background: #cfccc4; }
+  .pdf-dt-badge { font-family: "Noto Sans KR", monospace; font-size: 8.2pt; font-weight: 700; color: #444; padding: 1px 6px; border: 1px solid #bbb; border-radius: 3px; vertical-align: middle; }
   .redact-bar { display: inline-block; background: #141311 !important; color: transparent !important; border-radius: 2px; padding: 0 3px; margin: 0 1px; line-height: 1.15; }
   .directive-box { margin: 14px 0; padding: 11px 14px; border: 1px solid #aaa; border-left: 4px solid #b91c1c; border-radius: 4px; background: #f8f7f4; font-family: "Noto Sans KR", sans-serif; font-size: 8.8pt; line-height: 1.65; break-inside: avoid; }
   .directive-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px dashed #bbb; font-weight: 700; }
@@ -6663,6 +6868,14 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
   .dt-inline-pill { padding: 2px 9px; border: 1px solid #999; border-radius: 3px; background: #f5f4f0; }
   .txt-u { text-decoration: underline; text-underline-offset: 2px; }
   .scene-divider { border: none; border-top: 1px solid #aaa; width: 42%; margin: 18px auto; }
+  @media print {
+    body { background: #fff !important; }
+    .print-bar { display: none !important; }
+    .book-wrap { max-width: none; padding: 0; margin: 0; }
+    .cover { min-height: 84vh; margin: 0; box-shadow: none; }
+    .toc-page { margin: 0; padding: 0; border: none; box-shadow: none; border-radius: 0; page-break-before: always; break-before: page; }
+    .pdf-chapter { margin: 0; padding: 0; border: none; box-shadow: none; border-radius: 0; page-break-before: always; break-before: page; }
+  }
 </style>
 </head>
 <body>
@@ -6680,7 +6893,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         <div class="cover-vol">제 ${vol.volNo} 권 / 총 ${totalVols} 권 · ${escapeHtml(vol.title)}</div>
       </div>
       <div class="cover-legend">
-        <div><strong>참여 열람자 색인 (${legendReaders.length}명)</strong> — 각 독자의 고유 대표색으로 형광펜·주석·댓글·메모가 구분되어 수록되었습니다.</div>
+        <div><strong>참여 열람자 색인 (${legendReaders.length}명)</strong> — 각 열람자의 고유 대표색으로 형광펜·본문 사이 주석·댓글·메모가 구분되어 수록되었습니다.</div>
         <div class="legend-pills">
           ${legendReaders.length
             ? legendReaders.map((r) => `<span class="legend-pill" style="border-color:${escapeHtml(r.color)};background:${hexToRgba(r.color, 0.12)};"><span class="ex-dot" style="background:${escapeHtml(r.color)};"></span>${escapeHtml(r.label)}</span>`).join("")
@@ -7074,6 +7287,8 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
           id: String(hlObj.id),
           epId: String(epId),
           pidx: Number(hlObj.pidx || 0),
+          start: (typeof hlObj.start === "number" && Number.isFinite(hlObj.start)) ? hlObj.start : -1,
+          end: (typeof hlObj.end === "number" && Number.isFinite(hlObj.end)) ? hlObj.end : -1,
           text: String(hlObj.text || "").slice(0, 1200),
           memo: String(hlObj.memo || "").slice(0, 1000),
           voterId,
@@ -7160,6 +7375,9 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         highlights.sort((a, b) => {
           const pa = Number(a.pidx || 0), pb = Number(b.pidx || 0);
           if (pa !== pb) return pa - pb;
+          const sa = (typeof a.start === "number" && a.start >= 0) ? a.start : 999999;
+          const sb = (typeof b.start === "number" && b.start >= 0) ? b.start : 999999;
+          if (sa !== sb) return sa - sb;
           const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
           const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
           return ta - tb;

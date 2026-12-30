@@ -1687,7 +1687,7 @@
       <span>KILROY WAS HERE</span>
     </div>
     <nav class="header-actions">
-      <button type="button" id="open-notice-btn" class="chip-btn">조사 안내</button>
+      <button type="button" id="open-notice-btn" class="chip-btn">열람 안내</button>
       <div class="header-theme-wrap">
         <button type="button" id="header-theme-btn" class="chip-btn" aria-label="서류 용지 테마 변경">🌓 용지</button>
         <div id="header-theme-pop" class="header-theme-pop" role="dialog" aria-label="전체 테마 선택">
@@ -5104,7 +5104,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       const ta = document.getElementById("writer-notice-ta");
       SITE_NOTICE = (ta ? ta.value.trim() : "") || DEFAULT_NOTICE;
       writeLS(KEYS.NOTICE, SITE_NOTICE);
-      flashWriterStatus("조사 안내(공지)가 저장되었습니다. [사이트에 바로 공개]로 반영하세요.");
+      flashWriterStatus("열람 안내(공지)가 저장되었습니다. [사이트에 바로 공개]로 반영하세요.");
     });
     document.getElementById("writer-notice-reset-btn")?.addEventListener("click", () => {
       const ta = document.getElementById("writer-notice-ta");

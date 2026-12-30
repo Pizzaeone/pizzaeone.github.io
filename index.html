@@ -2853,6 +2853,36 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       });
     }
 
+    function applyHighlightsToContainer(container, epId) {
+      const allHls = readLS(KEYS.HLS, {});
+      const epHls = Array.isArray(allHls[epId]) ? allHls[epId].filter((x) => x && x.text) : [];
+      if (!epHls.length) return;
+
+      epHls.forEach((hl) => {
+        const para = container.querySelector(`.reader-para[data-pidx="${hl.pidx}"]`);
+        if (!para) return;
+        const target = hl.text;
+        const walker = document.createTreeWalker(para, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+          if (node.parentElement && node.parentElement.closest(".scene-anchor-inline, .writer-tag-pill, mark.hl-mark")) continue;
+          const idx = node.nodeValue.indexOf(target);
+          if (idx !== -1) {
+            const range = document.createRange();
+            range.setStart(node, idx);
+            range.setEnd(node, idx + target.length);
+            const mark = document.createElement("mark");
+            mark.className = "hl-mark";
+            mark.dataset.hlId = hl.id;
+            if (hl.memo) mark.title = hl.memo;
+            range.surroundContents(mark);
+            mark.addEventListener("click", openMemoModal);
+            break;
+          }
+        }
+      });
+    }
+
     function openEpisode(epId, opts = {}) {
       const allPub = getAllEpisodes(false);
       let found = getAllEpisodes(true).find((x) => x.id === epId);

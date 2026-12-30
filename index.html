@@ -3343,6 +3343,10 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
 
     /* ==================== WRITER STUDIO (PIN 062305) ==================== */
     document.getElementById("open-writer-btn").addEventListener("click", () => {
+      if (isWriterAuthed) {
+        openWriterStudio();
+        return;
+      }
       document.getElementById("pin-err").textContent = "";
       document.getElementById("pin-input").value = "";
       document.getElementById("pin-modal").classList.add("is-open");
@@ -3860,6 +3864,58 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       flashWriterStatus(`'${title}' 추가 완료`);
     });
 
+    function findEpisodeForTypo(epId, epLabel) {
+      const all = getAllEpisodes(true);
+      if (epId) {
+        const byId = all.find((x) => x.id === epId);
+        if (byId) return byId;
+      }
+      if (epLabel) {
+        const byLabel = all.find((x) => x.epLabel === epLabel);
+        if (byLabel) return byLabel;
+      }
+      return null;
+    }
+
+    async function loadEpisodeToWriter(found) {
+      if (!found) return;
+      let target = found;
+      if (target.isPreview && target.previewEnc && !(target.text || "").length && typeof unlockPreviewWithCode === "function") {
+        const code = prompt(`[${target.epLabel}] 암호화된 미리보기입니다.\n편집하려면 현재 인가 코드를 입력하세요.`);
+        if (!code) return;
+        try {
+          const dec = await unlockPreviewWithCode(target, code);
+          target = { ...target, text: dec.text, authorNote: dec.authorNote, media: dec.media, previewCode: code.trim() };
+        } catch {
+          alert("인가 코드가 올바르지 않습니다.");
+          return;
+        }
+      }
+      editingEpId = target.id;
+      draftMedia = { ...(target.media || {}) };
+      writerPartSelect.value = target.part.id;
+      writerEpLabel.value = target.epLabel || "";
+      writerTitleInput.value = target.title || "";
+      writerNoteInput.value = target.authorNote || "";
+      writerTa.value = target.text || "";
+      const relIn = document.getElementById("writer-release-at");
+      const codeIn = document.getElementById("writer-preview-code");
+      const pvAcc = document.getElementById("writer-preview-acc");
+      const pvBtn = document.getElementById("writer-preview-pub-btn");
+      if (relIn) relIn.value = target.releaseAt || "";
+      if (codeIn) codeIn.value = target.previewCode || "";
+      if (pvAcc) pvAcc.open = Boolean(target.isPreview);
+      writerAlign = target.align || "left";
+      syncAlignButtons();
+      document.getElementById("writer-new-btn").style.display = "inline-flex";
+      document.getElementById("writer-publish-btn").textContent = pvBtn ? "일반 공개 저장" : "수정(공개) 저장";
+      document.getElementById("writer-draft-pub-btn").textContent = "퇴고로 저장";
+      if (pvBtn) pvBtn.textContent = "🔒 미리보기 저장";
+      updateWriterCount();
+      writerTa.focus();
+      flashWriterStatus(`[${target.epLabel}] 편집창에 불러왔습니다.`);
+    }
+
     function renderTypos() {
       const box = document.getElementById("writer-typo-list");
       const isCloud = Array.isArray(CLOUD_TYPOS);
@@ -3869,15 +3925,39 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       box.innerHTML = list.length
         ? list.map((t, i) => `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;">
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.epLabel ? `<strong style="color:var(--text);">[${escapeHtml(t.epLabel)}]</strong> ` : ""}${escapeHtml(t.text || t.note || "")}</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(t.text || t.note || "")}">
+              ${t.epLabel ? `<strong style="color:var(--text);">[${escapeHtml(t.epLabel)}]</strong> ` : ""}${escapeHtml(t.text || t.note || "")}
+            </span>
             <span style="display:flex;gap:6px;flex-shrink:0;">
-              ${t.epId ? `<button type="button" data-typo-go="${escapeHtml(t.epId)}" style="color:#60a5fa;font-weight:700;">이동</button>` : ""}
+              ${(t.epId || t.epLabel) ? `
+                <button type="button" data-typo-edit="${escapeHtml(t.epId || "")}" data-typo-label="${escapeHtml(t.epLabel || "")}" style="color:#4ade80;font-weight:700;">편집</button>
+                <button type="button" data-typo-go="${escapeHtml(t.epId || "")}" data-typo-label="${escapeHtml(t.epLabel || "")}" style="color:#60a5fa;font-weight:700;">열람</button>
+              ` : ""}
               <button type="button" data-typo-del="${isCloud ? escapeHtml(t.id) : i}" style="color:#fca5a5;">삭제</button>
             </span>
           </div>
         `).join("")
         : `<div>접수된 정오표 제보가 없습니다.</div>`;
-      box.querySelectorAll("[data-typo-go]").forEach((b) => b.addEventListener("click", () => { writerModal.classList.remove("is-open"); openEpisode(b.dataset.typoGo); }));
+
+      box.querySelectorAll("[data-typo-edit]").forEach((b) => b.addEventListener("click", () => {
+        const found = findEpisodeForTypo(b.dataset.typoEdit, b.dataset.typoLabel);
+        if (!found) {
+          alert("해당 파일을 찾을 수 없습니다. 이미 삭제되었거나 회차 정보가 변경된 파일입니다.");
+          return;
+        }
+        loadEpisodeToWriter(found);
+      }));
+      box.querySelectorAll("[data-typo-go]").forEach((b) => b.addEventListener("click", () => {
+        const found = findEpisodeForTypo(b.dataset.typoGo, b.dataset.typoLabel);
+        if (!found) {
+          alert("해당 파일을 찾을 수 없습니다. 이미 삭제되었거나 회차 정보가 변경된 파일입니다.");
+          return;
+        }
+        writerModal.classList.remove("is-open");
+        state.openPartId = found.part.id;
+        renderFolders();
+        openEpisode(found.id);
+      }));
       box.querySelectorAll("[data-typo-del]").forEach((b) => b.addEventListener("click", async () => {
         if (isCloud && window.KWH_CLOUD) {
           await window.KWH_CLOUD.deleteTypo(b.dataset.typoDel);
@@ -4212,7 +4292,7 @@ relBox.querySelectorAll("[data-wr-del]").forEach((b) => b.addEventListener("clic
           "Accept": "application/vnd.github+json",
           "Content-Type": "application/json"
         };
-        
+
         let sha = null;
         const getRes = await fetch(`${apiUrl}?ref=${GH_BRANCH}`, { headers });
         if (getRes.ok) {

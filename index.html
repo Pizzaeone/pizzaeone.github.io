@@ -397,6 +397,31 @@
       border-color: rgba(245, 158, 11, 0.38);
       opacity: 0.88;
     }
+    .folder-card.is-sealed .folder-spine {
+      opacity: 0.72;
+    }
+    .folder-sealed-badge {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      vertical-align: middle;
+    }
+    .folder-sealed-notice {
+      margin: auto 0;
+      padding: 22px 18px;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
     .ep-pv-badge {
       display: inline-block;
       font-size: 10.5px;
@@ -589,6 +614,97 @@
       --scene-line-strong: rgba(24, 24, 27, 0.28);
       --scene-accent: #18181b;
       --scene-hl: rgba(250, 204, 21, 0.38);
+    }
+    /* ==================== GLOBAL SITE THEME (서류 용지 연동) ==================== */
+    :root[data-site-theme="default"] {
+      --bg: #14151a;
+      --panel: #1c1e26;
+      --panel-soft: #242731;
+      --text: #eceef2;
+      --muted: #a1a7b5;
+      --line: rgba(255, 255, 255, 0.13);
+      --accent: #e4e4e7;
+    }
+    :root[data-site-theme="dark"] {
+      --bg: #070709;
+      --panel: #0f0f13;
+      --panel-soft: #16161c;
+      --text: #e4e4e7;
+      --muted: #8e8e98;
+      --line: rgba(255, 255, 255, 0.09);
+      --accent: #d4d4d8;
+    }
+    :root[data-site-theme="light"] {
+      --bg: #f3ede2;
+      --panel: #ebe3d5;
+      --panel-soft: #e2d8c7;
+      --text: #26211c;
+      --muted: #665d53;
+      --line: rgba(38, 33, 28, 0.15);
+      --accent: #26211c;
+    }
+    :root[data-site-theme="white"] {
+      --bg: #ffffff;
+      --panel: #f5f6f8;
+      --panel-soft: #e9ecf0;
+      --text: #141518;
+      --muted: #525866;
+      --line: rgba(20, 21, 24, 0.14);
+      --accent: #141518;
+    }
+
+    body, .folder-card, .modal-card, .chip-btn, .ep-row {
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* 밝게 · 더 밝게 테마에서 서류철 카드와 모달 가독성 보정 */
+    :root[data-site-theme="light"] body,
+    :root[data-site-theme="white"] body {
+      background: var(--bg);
+      color: var(--text);
+    }
+    :root[data-site-theme="light"] .folder-card,
+    :root[data-site-theme="white"] .folder-card {
+      background: var(--panel);
+      border-color: var(--line);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.1);
+    }
+    :root[data-site-theme="light"] .folder-card::before,
+    :root[data-site-theme="light"] .folder-card::after,
+    :root[data-site-theme="white"] .folder-card::before,
+    :root[data-site-theme="white"] .folder-card::after {
+      background: var(--panel-soft);
+      border-color: var(--line);
+    }
+    :root[data-site-theme="light"] .ep-row,
+    :root[data-site-theme="white"] .ep-row {
+      background: var(--panel-soft);
+      color: var(--text);
+      border-color: var(--line);
+    }
+    :root[data-site-theme="light"] .chip-btn,
+    :root[data-site-theme="white"] .chip-btn {
+      background: var(--panel);
+      color: var(--text);
+      border-color: var(--line);
+    }
+    :root[data-site-theme="light"] .chip-btn.is-active,
+    :root[data-site-theme="white"] .chip-btn.is-active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+    :root[data-site-theme="light"] .modal-card,
+    :root[data-site-theme="white"] .modal-card {
+      background: var(--panel);
+      color: var(--text);
+      border-color: var(--line);
+    }
+    :root[data-site-theme="light"] .field,
+    :root[data-site-theme="white"] .field {
+      background: var(--bg);
+      color: var(--text);
+      border-color: var(--line);
     }
     .reader-top {
       position: relative;
@@ -1244,9 +1360,9 @@
           </div>
         </div>
         <div class="rs-row">
-          <div class="rs-label"><span>서류 용지 변경</span></div>
+          <div class="rs-label"><span>서류 용지 (전체 테마)</span></div>
           <div class="rs-btn-group">
-            <button type="button" class="chip-btn" data-rs-theme="auto">자동</button>
+            <button type="button" class="chip-btn" data-rs-theme="auto">자동(연출)</button>
             <button type="button" class="chip-btn" data-rs-theme="default">어둡게</button>
             <button type="button" class="chip-btn" data-rs-theme="dark">더 어둡게</button>
             <button type="button" class="chip-btn" data-rs-theme="light">밝게</button>
@@ -2640,6 +2756,8 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         ? (sceneTheme || state.activeSceneTheme || "default")
         : readerPrefs.theme;
       readerOverlay.setAttribute("data-scene-theme", target);
+      const siteTarget = readerPrefs.theme === "auto" ? "default" : readerPrefs.theme;
+      document.documentElement.setAttribute("data-site-theme", siteTarget);
     }
 
     function applyReaderPrefs() {

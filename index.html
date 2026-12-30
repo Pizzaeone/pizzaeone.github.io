@@ -1263,7 +1263,7 @@
           <!-- 6. Error / Typo Report (strictly BELOW comments) -->
           <div class="reader-footer-card">
             <div class="reader-footer-title">
-              <span>기록 오류 보고</span>
+              <span>기록 오류 제보</span>
               <span id="typo-status" class="reader-muted"></span>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1722,6 +1722,7 @@
     let CLOUD_RATING_STATS = {};
     let CLOUD_TYPOS = null;
     let isWriterAuthed = false;
+try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catch {}
 
     function getInitialOpenPartId() {
       const bmList = [...BOOKMARKS];
@@ -3041,16 +3042,17 @@
       document.getElementById("pin-modal").classList.remove("is-open");
     });
     function submitPin() {
-      const pinInput = document.getElementById("pin-input");
-      if (pinInput.value === WRITER_PIN) {
-        pinInput.value = "";
-        isWriterAuthed = true;
-        document.getElementById("pin-modal").classList.remove("is-open");
-        openWriterStudio();
-      } else {
-        document.getElementById("pin-err").textContent = "비밀번호가 올바르지 않습니다.";
-      }
-    }
+  const pinInput = document.getElementById("pin-input");
+  if (pinInput.value === WRITER_PIN) {
+    pinInput.value = "";
+    isWriterAuthed = true;
+    try { sessionStorage.setItem("kwh_writer_auth", "1"); } catch {}
+    document.getElementById("pin-modal").classList.remove("is-open");
+    openWriterStudio();
+  } else {
+    document.getElementById("pin-err").textContent = "비밀번호가 올바르지 않습니다.";
+  }
+}
     document.getElementById("pin-submit-btn").addEventListener("click", submitPin);
     document.getElementById("pin-input").addEventListener("keydown", (e) => {
       if (e.key === "Enter") { e.preventDefault(); submitPin(); }

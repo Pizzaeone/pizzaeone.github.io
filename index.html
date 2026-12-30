@@ -1243,12 +1243,10 @@
               <span id="cmt-count-label" class="reader-muted">0개</span>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <input id="cmt-author-input" placeholder="열람자 이름" style="width:120px;" />
-              <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--scene-muted);cursor:pointer;white-space:nowrap;">
+            <input id="cmt-author-input" placeholder="열람자 이름" style="width:120px;" autocomplete="off" />              <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--scene-muted);cursor:pointer;white-space:nowrap;">
                 <input id="cmt-pin-nick" type="checkbox" style="width:auto;" /> 이름 고정
               </label>
-              <input id="cmt-text-input" placeholder="기록을 남겨 보세요..." style="flex:1;min-width:180px;" />
-              <button type="button" id="cmt-submit-btn" class="chip-btn is-active">등록</button>
+            <input id="cmt-text-input" placeholder="기록을 남겨 보세요..." style="flex:1;min-width:180px;" autocomplete="off" />              <button type="button" id="cmt-submit-btn" class="chip-btn is-active">등록</button>
             </div>
             <div id="reader-comments-list" style="display:flex;flex-direction:column;gap:8px;"></div>
           </div>
@@ -1371,8 +1369,7 @@
         <button type="button" id="pin-close-btn" class="chip-btn">닫기</button>
       </div>
       <div class="modal-body">
-        <input id="pin-input" type="password" class="field" placeholder="암구호를 입력하세요" />
-        <div id="pin-err" style="font-size:12px;color:#fca5a5;min-height:16px;"></div>
+      <input id="pin-input" type="password" class="field" placeholder="암구호를 입력하세요" autocomplete="one-time-code" />        <div id="pin-err" style="font-size:12px;color:#fca5a5;min-height:16px;"></div>
         <button type="button" id="pin-submit-btn" class="chip-btn is-active">입장하기</button>
       </div>
     </div>
@@ -1520,8 +1517,7 @@
                 <button type="button" id="gh-publish-btn" class="chip-btn is-active" style="width:100%;">🚀 사이트에 바로 공개 (자동 반영)</button>
                 <div id="gh-sync-status" class="writer-note-hint"></div>
                 <div style="display:flex;gap:6px;margin-top:2px;">
-                  <input id="gh-token-in" type="password" class="field" placeholder="GitHub 토큰 (최초 1회)" style="flex:1;" />
-                  <button type="button" id="gh-token-save-btn" class="chip-btn">저장</button>
+                <input id="gh-token-in" type="password" class="field" placeholder="GitHub 토큰 (최초 1회)" style="flex:1;" autocomplete="new-password" />                  <button type="button" id="gh-token-save-btn" class="chip-btn">저장</button>
                 </div>
                 <hr style="border:none;border-top:1px solid var(--line);margin:4px 0;" />
                 <button type="button" id="sync-server-btn" class="chip-btn" style="width:100%;">🔄 서버 최신 원고로 맞추기</button>
@@ -2857,7 +2853,7 @@
               </div>`;
             }).join("")}
             <div data-reply-box="${escapeHtml(c.id)}" style="display:none;gap:6px;margin-top:4px;flex-wrap:wrap;">
-              <input data-reply-input="${escapeHtml(c.id)}" placeholder="답글 입력 후 Enter..." style="flex:1;min-width:140px;padding:6px 9px;font-size:12px;" />
+              <input data-reply-input="${escapeHtml(c.id)}" placeholder="답글 입력 후 Enter..." style="flex:1;min-width:140px;padding:6px 9px;font-size:12px;" autocomplete="off" />
               <button type="button" class="chip-btn" data-reply-send="${escapeHtml(c.id)}" style="padding:6px 10px;font-size:12px;">등록</button>
             </div>
           </div>
@@ -3040,9 +3036,14 @@
       document.getElementById("pin-modal").classList.add("is-open");
       setTimeout(() => document.getElementById("pin-input").focus(), 30);
     });
-    document.getElementById("pin-close-btn").addEventListener("click", () => document.getElementById("pin-modal").classList.remove("is-open"));
+    document.getElementById("pin-close-btn").addEventListener("click", () => {
+      document.getElementById("pin-input").value = "";
+      document.getElementById("pin-modal").classList.remove("is-open");
+    });
     function submitPin() {
-      if (document.getElementById("pin-input").value === WRITER_PIN) {
+      const pinInput = document.getElementById("pin-input");
+      if (pinInput.value === WRITER_PIN) {
+        pinInput.value = "";
         isWriterAuthed = true;
         document.getElementById("pin-modal").classList.remove("is-open");
         openWriterStudio();
@@ -3321,7 +3322,14 @@
       renderWriterEpisodes();
       populateWriterParts();
       resetWriterForm();
-      flashWriterStatus(isDraft ? "퇴고(비공개)로 저장되었습니다." : "출고(공개)되었습니다.");
+      if (isDraft) {
+        flashWriterStatus("퇴고(비공개)로 저장되었습니다.");
+      } else {
+        writerModalCard.classList.remove("is-focus");
+        document.getElementById("writer-focus-btn")?.classList.remove("is-active");
+        writerModal.classList.remove("is-open");
+        showUnlockToast("출고 완료", `${ep.epLabel} · ${ep.title}`);
+      }
     }
 
     function renderWriterEpisodes() {

@@ -27,8 +27,13 @@ window.SITE_DATA = {
           "align": "left",
           "authorNote": "2",
           "isDraft": false,
+          "isPreview": false,
+          "releaseAt": "",
+          "previewCode": "",
+          "previewQuestion": "",
+          "previewHint": "",
           "media": {},
-          "text": "2"
+          "text": "2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n길로이\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n한량\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2"
         },
         {
           "id": "kwh-p1-e-1798623054773",
@@ -103,9 +108,9 @@ window.SITE_DATA = {
           "previewHint": "",
           "previewEnc": {
             "v": 1,
-            "salt": "7LbmgXmxruVAevdpAkVg9Q==",
-            "iv": "uVfXmMPyaq57phmr",
-            "data": "dxive4acGvmrJwM445VhEPFJUQJ/S/FX4+8w6yKobQX3F4DcPdCqghEfMFAncaxpS0aeBHxWGaM="
+            "salt": "V/7TUP7rhn5LPssILgfP6g==",
+            "iv": "yFbvjtpdlccBZIlI",
+            "data": "t8cLh3UzWC2DI6jW768F3VrwMuJlG87zU8FQWrqBATGxo9XzTWYWZNtBm3HuIpOsnoWcNm+d36M="
           },
           "text": "",
           "authorNote": "",
@@ -151,6 +156,29 @@ window.SITE_DATA = {
     }
   ],
   "wiki": [],
-  "chars": [],
-  "rels": []
+  "chars": [
+    {
+      "id": "c-1798629167003",
+      "group": "tt",
+      "name": "■■■■",
+      "role": "tt",
+      "keyword": "tt",
+      "public": true,
+      "personality": "tt",
+      "traits": "tt",
+      "img": "",
+      "detail": "tt"
+    }
+  ],
+  "rels": [
+    {
+      "id": "r-1798629129985",
+      "from": "길로이",
+      "label": "관계",
+      "to": "한량",
+      "keyword": "2",
+      "public": true,
+      "desc": "test"
+    }
+  ]
 };

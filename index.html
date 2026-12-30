@@ -4,6 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kilroy Was Here</title>
+  <meta name="description" content="“국가는 지웠으나, 우리는 거기 있었다.” — 비공개 조사철 제1981-08호 열람 아카이브" />
+  <meta name="theme-color" content="#101016" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101016' stroke='%2344445a' stroke-width='2'/%3E%3Cpath d='M16 18h14l4 6h14v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18z' fill='%2321212c' stroke='%23e8e8ee' stroke-width='2.2'/%3E%3Ccircle cx='32' cy='38' r='4.5' fill='%23e8e8ee'/%3E%3C/svg%3E" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Kilroy Was Here" />
+  <meta property="og:title" content="Kilroy Was Here — 비공개 조사철 제1981-08호" />
+  <meta property="og:description" content="“국가는 지웠으나, 우리는 거기 있었다.” — 비공개 조사철 열람 아카이브" />
+  <meta property="og:url" content="https://pizzaeone.github.io/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Kilroy Was Here — 비공개 조사철 제1981-08호" />
+  <meta name="twitter:description" content="“국가는 지웠으나, 우리는 거기 있었다.” — 비공개 조사철 열람 아카이브" />
+  <!-- 썸네일 이미지 준비 후 저장소 최상단에 og-image.png(1200×630)를 올리고 아래 두 줄의 주석을 푸세요. (twitter:card도 summary_large_image로 변경)
+  <meta property="og:image" content="https://pizzaeone.github.io/og-image.png" />
+  <meta name="twitter:image" content="https://pizzaeone.github.io/og-image.png" />
+  -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -833,6 +848,22 @@
       font-size: 12.5px;
       color: var(--scene-muted);
     }
+    .lore-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      line-height: 1.4;
+    }
+    .lore-badge.is-complete {
+      background: rgba(250, 204, 21, 0.18);
+      color: #facc15;
+      border-color: rgba(250, 204, 21, 0.45);
+    }
     .writer-badge {
       display: inline-block;
       margin-left: 5px;
@@ -1121,7 +1152,7 @@
     </div>
     <nav class="header-actions">
       <button type="button" id="open-shelf-btn" class="chip-btn">인출 자료함</button>
-      <button type="button" id="open-lore-btn" class="chip-btn">관련 기록</button>
+      <button type="button" id="open-lore-btn" class="chip-btn">관련 기록<span id="lore-progress-badge" class="lore-badge" style="display:none;"></span></button>
       <button type="button" id="open-writer-btn" class="chip-btn">🔒 정보분석실</button>
     </nav>
   </header>
@@ -1409,6 +1440,7 @@
               <button type="button" class="chip-btn" data-scene-insert="[[SCENE:default]]">🌗 기본 배경</button>
               <button type="button" class="chip-btn" data-pop="pop-img">🖼️ 사진 첨부</button>
               <button type="button" class="chip-btn" data-pop="pop-fn">📌 각주</button>
+              <button type="button" class="chip-btn" data-pop="pop-align">↔ 부분 정렬</button>
               <button type="button" class="chip-btn" data-sym="“”">“”</button>
               <button type="button" class="chip-btn" data-sym="…">…</button>
               <button type="button" class="chip-btn" data-sym="—">—</button>
@@ -1458,6 +1490,13 @@
               <input id="fn-word-in" class="field" placeholder="단어 (예: 플레어 스택)" style="width:150px;" />
               <input id="fn-def-in" class="field" placeholder="뜻/설명" style="flex:1;min-width:160px;" />
               <button type="button" id="fn-insert-btn" class="chip-btn is-active">각주 삽입</button>
+            </div>
+            <!-- Partial Align Popover -->
+            <div id="pop-align" class="tool-pop">
+              <span style="font-size:12px;color:var(--muted);">선택한 문장(또는 새 줄) 정렬:</span>
+              <button type="button" class="chip-btn" data-align-wrap="left">왼쪽</button>
+              <button type="button" class="chip-btn" data-align-wrap="center">가운데</button>
+              <button type="button" class="chip-btn" data-align-wrap="right">오른쪽</button>
             </div>
 
             <textarea id="writer-ta" class="field" rows="10" placeholder="본문을 입력하세요..."></textarea>
@@ -1864,6 +1903,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         }
       });
       if (changed) writeLS(KEYS.UNLOCKED, [...UNLOCKED]);
+      updateLoreBadge();
     }
 
     /* ==================== SILENT SCROLL-DRIVEN AUDIO ENGINE ==================== */
@@ -2172,73 +2212,71 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
 
     function renderBlocks(text, options) {
       const { writerShowTags = false, mediaMap = {} } = options || {};
-      const paras = String(text || "").split(/\n{2,}/);
-
-      return paras.map((raw, pidx) => {
-        const trimmed = raw.trim();
-        if (!trimmed) return "";
-
-        // Standalone single or multiple BGM/SCENE tags
-        const onlyTagRegex = /^(\[\[(?:BGM:[^\]]+|SCENE:(?:dark|light|default))\]\]\s*)+$/;
-        if (onlyTagRegex.test(trimmed)) {
-          const inner = [];
-          trimmed.replace(/\[\[(BGM|SCENE):([^|\]]+)(?:\|([^\]]+))?\]\]/g, (_, type, val, lbl) => {
-            const v = val.trim();
-            if (type === "BGM") {
-              inner.push(`<span class="scene-anchor scene-trigger" data-bgm-trigger="${escapeHtml(v)}"></span>`);
-              if (writerShowTags) inner.push(formatWriterPill("BGM", v, (lbl || "").trim()));
-            } else {
-              inner.push(`<span class="scene-anchor scene-trigger" data-scene-trigger="${escapeHtml(v)}"></span>`);
-              if (writerShowTags) inner.push(formatWriterPill("SCENE", v, ""));
-            }
-            return "";
-          });
-          if (writerShowTags) return `<div class="writer-tag-block">${inner.join("")}</div>`;
-          // Reader: completely invisible zero-size block with NO margin/padding/gap!
-          return `<div class="scene-anchor-only">${inner.join("")}</div>`;
+      const source = String(text || "");
+      const segments = [];
+      const alignBlockRe = /\[\[ALIGN:(left|center|right)\]\]([\s\S]*?)\[\[\/ALIGN\]\]/g;
+      let lastIdx = 0;
+      let match;
+      while ((match = alignBlockRe.exec(source)) !== null) {
+        if (match.index > lastIdx) {
+          segments.push({ align: null, body: source.slice(lastIdx, match.index) });
         }
+        segments.push({ align: match[1], body: match[2] });
+        lastIdx = alignBlockRe.lastIndex;
+      }
+      if (lastIdx < source.length) {
+        segments.push({ align: null, body: source.slice(lastIdx) });
+      }
 
-        // Standalone image
-        const imgOnly = trimmed.match(/^\[\[IMG:([^|\]]+)(?:\|([^\]]+))?\]\]$/);
-        if (imgOnly) {
-          const k = imgOnly[1].trim();
-          const src = (mediaMap && mediaMap[k]) ? mediaMap[k] : k;
-          const cap = (imgOnly[2] || "").trim();
-          return `<figure class="reader-figure"><img src="${escapeHtml(src)}" alt="${escapeHtml(cap || "첨부 이미지")}" loading="lazy" />${cap ? `<figcaption>${escapeHtml(cap)}</figcaption>` : ""}</figure>`;
-        }
+      let pidx = 0;
+      const out = [];
+      segments.forEach((seg) => {
+        const paras = seg.body.split(/\n{2,}/);
+        paras.forEach((raw) => {
+          const curIdx = pidx++;
+          const innerRaw = raw.replace(/^\n+|\n+$/g, "");
+          const trimmed = innerRaw.trim();
+          if (!trimmed) return;
 
-        return `<p class="reader-para" data-pidx="${pidx}">${parseInlineMarkup(raw, { writerShowTags, mediaMap })}</p>`;
-      }).join("");
-    }
-
-    function applyHighlightsToContainer(container, epId) {
-      const allHls = readLS(KEYS.HLS, {});
-      const epHls = Array.isArray(allHls[epId]) ? allHls[epId].filter((x) => x && x.text) : [];
-      if (!epHls.length) return;
-
-      epHls.forEach((hl) => {
-        const para = container.querySelector(`.reader-para[data-pidx="${hl.pidx}"]`);
-        if (!para) return;
-        const target = hl.text;
-        const walker = document.createTreeWalker(para, NodeFilter.SHOW_TEXT, null);
-        let node;
-        while ((node = walker.nextNode())) {
-          if (node.parentElement && node.parentElement.closest(".scene-anchor-inline, .writer-tag-pill, mark.hl-mark")) continue;
-          const idx = node.nodeValue.indexOf(target);
-          if (idx !== -1) {
-            const range = document.createRange();
-            range.setStart(node, idx);
-            range.setEnd(node, idx + target.length);
-            const mark = document.createElement("mark");
-            mark.className = "hl-mark";
-            mark.dataset.hlId = hl.id;
-            if (hl.memo) mark.title = hl.memo;
-            range.surroundContents(mark);
-            mark.addEventListener("click", openMemoModal);
-            break;
+          // Standalone single or multiple BGM/SCENE tags
+          const onlyTagRegex = /^(\[\[(?:BGM:[^\]]+|SCENE:(?:dark|light|default))\]\]\s*)+$/;
+          if (onlyTagRegex.test(trimmed)) {
+            const inner = [];
+            trimmed.replace(/\[\[(BGM|SCENE):([^|\]]+)(?:\|([^\]]+))?\]\]/g, (_, type, val, lbl) => {
+              const v = val.trim();
+              if (type === "BGM") {
+                inner.push(`<span class="scene-anchor scene-trigger" data-bgm-trigger="${escapeHtml(v)}"></span>`);
+                if (writerShowTags) inner.push(formatWriterPill("BGM", v, (lbl || "").trim()));
+              } else {
+                inner.push(`<span class="scene-anchor scene-trigger" data-scene-trigger="${escapeHtml(v)}"></span>`);
+                if (writerShowTags) inner.push(formatWriterPill("SCENE", v, ""));
+              }
+              return "";
+            });
+            out.push(
+              writerShowTags
+                ? `<div class="writer-tag-block">${inner.join("")}</div>`
+                : `<div class="scene-anchor-only">${inner.join("")}</div>`
+            );
+            return;
           }
-        }
+
+          // Standalone image
+          const imgOnly = trimmed.match(/^\[\[IMG:([^|\]]+)(?:\|([^\]]+))?\]\]$/);
+          if (imgOnly) {
+            const k = imgOnly[1].trim();
+            const src = (mediaMap && mediaMap[k]) ? mediaMap[k] : k;
+            const cap = (imgOnly[2] || "").trim();
+            out.push(`<figure class="reader-figure"><img src="${escapeHtml(src)}" alt="${escapeHtml(cap || "첨부 이미지")}" loading="lazy" />${cap ? `<figcaption>${escapeHtml(cap)}</figcaption>` : ""}</figure>`);
+            return;
+          }
+
+          const alignStyle = seg.align ? ` style="text-align:${seg.align};"` : "";
+          out.push(`<p class="reader-para" data-pidx="${curIdx}"${alignStyle}>${parseInlineMarkup(innerRaw, { writerShowTags, mediaMap })}</p>`);
+        });
       });
+
+      return out.join("");
     }
 
     function bindFootnotes(container) {
@@ -2572,13 +2610,17 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
     });
     document.getElementById("reader-next-btn").addEventListener("click", () => {
       if (!state.pendingNextEpId) return;
-      state.modalRating = Number(RATINGS[state.currentEpId] || 0);
+      if (Number(RATINGS[state.currentEpId] || 0) > 0) {
+        openEpisode(state.pendingNextEpId);
+        return;
+      }
+      state.modalRating = 0;
       const paint = (val) => {
         state.modalRating = val;
         document.getElementById("next-rate-label").textContent = val ? `${val}점 선택됨` : "";
         renderStarRow("next-rate-stars", val, paint);
       };
-      paint(state.modalRating);
+      paint(0);
       document.getElementById("next-rate-modal").classList.add("is-open");
     });
     document.getElementById("next-rate-close").addEventListener("click", () => document.getElementById("next-rate-modal").classList.remove("is-open"));
@@ -2991,6 +3033,24 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
     });
 
     /* ==================== LORE MODAL ==================== */
+    function updateLoreBadge() {
+   const badge = document.getElementById("lore-progress-badge");
+   if (!badge) return;
+   const allPub = [
+     ...WIKI_LIST.filter((w) => w.public),
+     ...CHAR_LIST.filter((c) => c.public),
+     ...REL_LIST.filter((r) => r.public !== false)
+   ];
+   const total = allPub.length;
+   if (!total) {
+     badge.style.display = "none";
+     return;
+   }
+   const unlocked = allPub.filter((item) => !item.keyword || UNLOCKED.has(item.id)).length;
+   badge.textContent = `${unlocked}/${total}`;
+   badge.style.display = "inline-block";
+   badge.classList.toggle("is-complete", unlocked === total);
+ }
     function renderLore() {
       document.querySelectorAll("[data-lore-tab]").forEach((b) => b.classList.toggle("is-active", b.dataset.loreTab === state.loreTab));
       const body = document.getElementById("lore-body");
@@ -3155,6 +3215,31 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       document.getElementById("fn-word-in").value = "";
       document.getElementById("fn-def-in").value = "";
       document.getElementById("pop-fn").classList.remove("is-open");
+    });
+    document.querySelectorAll("[data-align-wrap]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dir = btn.dataset.alignWrap;
+        const start = writerTa.selectionStart ?? writerTa.value.length;
+        const end = writerTa.selectionEnd ?? writerTa.value.length;
+        const before = writerTa.value.slice(0, start);
+        const after = writerTa.value.slice(end);
+        const selected = writerTa.value.slice(start, end);
+        const inner = selected.trim() || "정렬할 문장";
+        const padBefore = !before || before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n";
+        const padAfter = !after || after.startsWith("\n\n") ? "" : after.startsWith("\n") ? "\n" : "\n\n";
+        const wrapped = `${padBefore}[[ALIGN:${dir}]]${inner}[[/ALIGN]]${padAfter}`;
+        writerTa.value = before + wrapped + after;
+        writerTa.focus();
+        if (!selected.trim()) {
+          const selStart = start + padBefore.length + (`[[ALIGN:${dir}]]`).length;
+          writerTa.setSelectionRange(selStart, selStart + inner.length);
+        } else {
+          const pos = start + wrapped.length;
+          writerTa.setSelectionRange(pos, pos);
+        }
+        updateWriterCount();
+        document.getElementById("pop-align")?.classList.remove("is-open");
+      });
     });
 
     document.getElementById("bgm-url-insert-btn").addEventListener("click", () => {
@@ -3654,6 +3739,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         document.getElementById("wl-rel-desc").value = r.desc || "";
         document.getElementById("wl-rel-save-btn").textContent = "수정 저장";
         document.getElementById("wl-rel-cancel-btn").style.display = "inline-flex";
+        updateLoreBadge();
       }));
 relBox.querySelectorAll("[data-wr-del]").forEach((b) => b.addEventListener("click", () => { REL_LIST = REL_LIST.filter((x) => x.id !== b.dataset.wrDel); writeLS(KEYS.RELS, REL_LIST); renderWriterLoreLists(); }));
     }
@@ -3851,6 +3937,7 @@ relBox.querySelectorAll("[data-wr-del]").forEach((b) => b.addEventListener("clic
     });
 
     renderResumeBtn();
+    updateLoreBadge();
     handleRouteFromHash();
 
     function initCloudBindings() {

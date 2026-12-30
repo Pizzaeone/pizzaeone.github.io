@@ -136,7 +136,7 @@
       align-items: stretch;
       gap: 38px;
       padding: 26px 40px 30px 18px;
-      min-height: 520px;
+      height: 560px;
       perspective: 1400px;
     }
     .folder-card {
@@ -263,10 +263,16 @@
       display: none;
       flex-direction: column;
       height: 100%;
+      min-height: 0;
       padding: 26px 28px;
       gap: 18px;
       overflow: hidden;
-      animation: dossierFade 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: dossierFade 0.55s ease 0.22s both;
+    }
+    .folder-card.is-open .folder-content { display: flex; }
+    @keyframes dossierFade {
+      from { opacity: 0; transform: translateX(12px); }
+      to { opacity: 1; transform: translateX(0); }
     }
     .folder-card.is-open .folder-content { display: flex; }
     @keyframes dossierFade {
@@ -301,6 +307,8 @@
     }
 
     .ep-list {
+      flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -375,6 +383,7 @@
       .folder-deck {
         flex-direction: column;
         gap: 0;
+        height: auto;
         min-height: 0;
         padding: 32px 4px 18px;
         perspective: 1100px;

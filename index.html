@@ -196,19 +196,27 @@
       transition: opacity 0.6s ease;
     }
     .folder-card::before {
-      top: 4px; right: -4px; bottom: -4px; left: 4px;
+      top: 4px;
+      right: -4px;
+      bottom: -4px;
+      left: 4px;
       background: rgba(235, 238, 245, 0.09);
       border: 1px solid rgba(255, 255, 255, 0.14);
     }
     .folder-card::after {
-      top: 8px; right: -8px; bottom: -8px; left: 8px;
+      top: 8px;
+      right: -8px;
+      bottom: -8px;
+      left: 8px;
       background: rgba(18, 18, 26, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
     .folder-card:hover:not(.is-open):not(.is-sealed) {
       border-color: rgba(255, 255, 255, 0.44);
       transform: translateY(-6px) translateZ(12px) rotateY(-5deg) rotateX(0.5deg);
-      box-shadow: -16px 14px 30px rgba(0, 0, 0, 0.62), inset 1px 0 0 rgba(255, 255, 255, 0.24);
+      box-shadow:
+        -16px 14px 30px rgba(0, 0, 0, 0.62),
+        inset 1px 0 0 rgba(255, 255, 255, 0.24);
     }
     .folder-card.is-open {
       flex: 1 1 88px;
@@ -216,15 +224,10 @@
       cursor: default;
       border-color: var(--part-color, rgba(255, 255, 255, 0.36));
       transform: translateZ(14px) rotateY(0deg) rotateX(0deg) skewY(0deg);
-      box-shadow: -20px 16px 40px rgba(0, 0, 0, 0.68), inset 1px 0 0 rgba(255, 255, 255, 0.24);
+      box-shadow:
+        -20px 16px 40px rgba(0, 0, 0, 0.68),
+        inset 1px 0 0 rgba(255, 255, 255, 0.24);
     }
-<<<<<<< HEAD
-    .folder-card.is-sealed {
-      cursor: not-allowed;
-      filter: saturate(0.45);
-      opacity: 0.78;
-    }
-=======
     .folder-card.is-sealed {
       cursor: pointer;
       filter: saturate(0.45);
@@ -250,7 +253,6 @@
     .folder-card.is-sealed.is-shaking {
       animation: sealedShakeDesktop 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
 
     /* Index Tab on right edge */
     .folder-tab {
@@ -285,14 +287,21 @@
       gap: 14px;
     }
     .folder-card.is-open .folder-spine { display: none; }
-    .spine-num { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: var(--muted); }
-    .spine-title { writing-mode: vertical-rl; font-size: 15px; font-weight: 600; letter-spacing: 0.1em; color: var(--text); }
+    .spine-num {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+    .spine-title {
+      writing-mode: vertical-rl;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--text);
+    }
 
-<<<<<<< HEAD
-    /* 12번: 데스크탑 가로 화면에서는 오른쪽 → 왼쪽으로 스르륵 펼쳐짐 */
-=======
     /* Desktop: 오른쪽 → 왼쪽으로 슬라이드 펼침 */
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
     .folder-content {
       display: none;
       flex-direction: column;
@@ -312,30 +321,13 @@
       from { opacity: 0; transform: translateY(24px); }
       to { opacity: 1; transform: translateY(0); }
     }
-<<<<<<< HEAD
-
-    /* 10번: 서류철 펼치면 제목·부제목 상단부만 대표색 테마 적용 */
-=======
 
     /* 서류철 펼침 시 제목·부제목 상단부 대표색 테마 */
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
     .folder-head {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-<<<<<<< HEAD
-      padding: 15px 18px;
-      border-radius: 10px;
-      background: linear-gradient(
-        135deg,
-        color-mix(in srgb, var(--part-color, #e8e8ee) 24%, transparent) 0%,
-        color-mix(in srgb, var(--part-color, #e8e8ee) 7%, transparent) 100%
-      );
-      border: 1px solid color-mix(in srgb, var(--part-color, #e8e8ee) 36%, transparent);
-      border-left: 4px solid var(--part-color, #e8e8ee);
-      transition: background 0.45s ease, border-color 0.45s ease;
-=======
       padding: 15px 18px;
       border-radius: 10px;
       background: linear-gradient(
@@ -346,7 +338,6 @@
       border: 1px solid color-mix(in srgb, var(--part-color, #e8e8ee) 38%, transparent);
       border-left: 4px solid var(--part-color, #e8e8ee);
       transition: background 0.45s ease, border-color 0.45s ease;
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
     }
     .folder-part-tag {
       font-size: 11px;
@@ -355,10 +346,6 @@
       color: var(--part-color, var(--muted));
       text-transform: uppercase;
     }
-<<<<<<< HEAD
-    .folder-part-title { font-size: 24px; font-weight: 700; margin-top: 4px; color: var(--text); }
-    .folder-part-desc { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.55; }
-=======
     .folder-part-title {
       font-size: 24px;
       font-weight: 700;
@@ -371,7 +358,6 @@
       margin-top: 6px;
       line-height: 1.55;
     }
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
 
     .ep-list {
       flex: 1;
@@ -549,12 +535,6 @@
         padding: 18px 18px 16px;
       }
       .spine-title { writing-mode: horizontal-tb; }
-<<<<<<< HEAD
-      .folder-content {
-        padding: 18px 16px;
-        animation: dossierSlideFromBottom 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
-      }
-=======
       .folder-card.is-sealed.is-shaking {
         animation: sealedShakeMobile 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
       }
@@ -562,7 +542,6 @@
         padding: 18px 16px;
         animation: dossierSlideFromBottom 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
       }
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
     }
 
     /* Modals */
@@ -933,36 +912,9 @@
       margin: 0 auto;
       transform-origin: center bottom;
     }
-<<<<<<< HEAD
-    .reader-overlay.is-open {
-   display: flex;
-   animation: readerOverlayFade 0.32s ease both;
- }
- @keyframes readerOverlayFade {
-   from { opacity: 0; }
-   to { opacity: 1; }
- }
-  .reader-sheet.is-turning {
-    animation: paperFadeRise 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  @keyframes paperFadeRise {
-    0% {
-      opacity: 0;
-      transform: translateY(34px);
-      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 65%);
-      mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 65%);
-=======
     .reader-sheet.is-turning {
       animation: paperFadeRise 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
     }
-<<<<<<< HEAD
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 100%);
-      mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 100%);
-=======
     @keyframes paperFadeRise {
       0% {
         opacity: 0;
@@ -976,61 +928,7 @@
         -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 100%);
         mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 100%);
       }
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
     }
-<<<<<<< HEAD
-  }
-  .sort-item {
-    user-select: none;
-    -webkit-user-select: none;
-    touch-action: pan-y;
-    transition: transform 0.16s ease, border-color 0.16s ease, opacity 0.16s ease, background 0.16s ease;
-  }
-  .sort-item.is-dragging {
-    opacity: 0.92;
-    border-color: #facc15 !important;
-    background: rgba(250, 204, 21, 0.10);
-    transform: scale(1.015);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
-    z-index: 5;
-    cursor: grabbing;
-  }
-  .sort-item.is-drag-over {
-    border-top: 2px solid #60a5fa !important;
-  }
-  .sort-grip {
-    color: var(--muted);
-    font-size: 13px;
-    margin-right: 4px;
-    cursor: grab;
-    flex-shrink: 0;
-  }
-  .lore-sub-list {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-top: 10px;
-    padding-top: 8px;
-    border-top: 1px dashed var(--line);
-  }
-  .lore-sub-item {
-    font-size: 12.5px;
-    line-height: 1.55;
-    padding: 8px 10px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--line);
-  }
-  .lore-sub-item.is-locked {
-    border-style: dashed;
-    color: var(--muted);
-  }
-  .lore-card-flash {
-    border-color: #facc15 !important;
-    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.35);
-    transition: box-shadow 0.4s ease, border-color 0.4s ease;
-  }
-=======
     .reader-color-dot {
       display: inline-block;
       width: 9px;
@@ -1091,7 +989,6 @@
       box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.35);
       transition: box-shadow 0.4s ease, border-color 0.4s ease;
     }
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
 
     .reader-inner {
       font-family: var(--reader-font);
@@ -2275,21 +2172,6 @@
                   <input id="new-part-title" class="field" placeholder="부 제목 (예: 집요한 남자)" style="flex:1;" />
                   <input id="new-part-color" type="color" value="#60a5fa" title="부 대표색" style="width:38px;height:36px;border:none;background:none;cursor:pointer;" />
                 </div>
-<<<<<<< HEAD
-                <input id="new-part-tag" class="field" placeholder="FILE / 태그 (예: 1부 │ FILE 01-13)" />
-                <textarea id="new-part-desc" class="field" rows="2" placeholder="부제 / 소개 문구"></textarea>
-                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                  <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;white-space:nowrap;">
-                    <input id="new-part-sealed" type="checkbox" style="width:auto;" /> 🔒 봉인(잠금)
-                  </label>
-                  <input id="new-part-sealed-note" class="field" placeholder="봉인 안내문 (예: 1부 완결 후 공개)" style="flex:1;min-width:140px;" />
-                </div>
-                <div style="display:flex;gap:6px;justify-content:flex-end;">
-                  <button type="button" id="cancel-part-edit-btn" class="chip-btn" style="display:none;">취소</button>
-                  <button type="button" id="add-part-btn" class="chip-btn is-active">부 추가</button>
-                </div>
-                <div class="writer-note-hint">※ 항목을 꾹 눌러 위아래로 드래그하면 부 순서가 바뀝니다.</div>
-=======
                 <input id="new-part-tag" class="field" placeholder="FILE / 태그 (예: 1부 │ FILE 01-13)" />
                 <textarea id="new-part-desc" class="field" rows="2" placeholder="부제 / 소개 문구"></textarea>
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -2302,20 +2184,14 @@
                   <button type="button" id="add-part-btn" class="chip-btn is-active">부 추가</button>
                 </div>
                 <div class="writer-note-hint">※ 부 항목을 꾹 눌러 위아래로 드래그하면 순서가 바뀝니다.</div>
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
                 <div id="writer-part-color-list" style="display:flex;flex-direction:column;gap:6px;"></div>
               </div>
             </details>
 
             <details class="writer-acc writer-acc-red">
               <summary><span>등록된 파일 관리</span></summary>
-<<<<<<< HEAD
-              <div class="writer-acc-body" style="max-height:200px;overflow-y:auto;">
-                <div class="writer-note-hint">※ 파일을 꾹 눌러 위아래로 드래그하면 순서가 바뀝니다.</div>
-=======
               <div class="writer-acc-body" style="max-height:240px;overflow-y:auto;">
                 <div class="writer-note-hint">※ 파일을 꾹 눌러 위아래로 드래그하면 순서가 바뀝니다.</div>
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
                 <div id="writer-ep-list" style="display:flex;flex-direction:column;gap:6px;"></div>
               </div>
             </details>
@@ -2390,20 +2266,6 @@
               <input id="wl-wiki-img-file" type="file" accept="image/*" style="font-size:11.5px;max-width:200px;" />
             </div>
             <textarea id="wl-wiki-detail" class="field" rows="3" placeholder="상세 기록"></textarea>
-<<<<<<< HEAD
-            <div style="border:1px dashed var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;">
-            <div style="font-size:12px;font-weight:700;color:var(--muted);">🔒 추가 해금 기록 (해금 속 해금 — 선택)</div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <input id="wl-wiki-sub-kw" class="field" placeholder="추가 해제 키워드 (예: 브로콜리)" style="flex:1;min-width:130px;" />
-              <input id="wl-wiki-sub-label" class="field" placeholder="소제목 (선택)" style="flex:1;min-width:110px;" />
-            </div>
-            <div style="display:flex;gap:6px;">
-              <input id="wl-wiki-sub-text" class="field" placeholder="키워드 발견 시 추가 공개될 내용" style="flex:1;" />
-              <button type="button" id="wl-wiki-sub-add-btn" class="chip-btn">세부 추가</button>
-            </div>
-           <div id="wl-wiki-sub-list" style="display:flex;flex-direction:column;gap:5px;"></div>
-         </div>
-=======
             <div style="border:1px dashed var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;">
               <div style="font-size:12px;font-weight:700;color:var(--muted);">🔒 추가 해금 기록 (해금 속 해금 — 선택)</div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -2416,7 +2278,6 @@
               </div>
               <div id="wl-wiki-sub-list" style="display:flex;flex-direction:column;gap:5px;"></div>
             </div>
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <label style="font-size:12px;"><input id="wl-wiki-pub" type="checkbox" checked /> 공개</label>
               <div style="display:flex;gap:6px;">
@@ -2572,7 +2433,6 @@
       COMMENTS: "kwh_comments",
       RATINGS: "kwh_ratings",
       READER_MEMOS: "kwh_reader_memos",
-      PARTS_STATE: "kwh_parts_state",
       PIN_NICK: "kwh_pinned_nick"
     };
 
@@ -2723,95 +2583,6 @@
         ? JSON.parse(JSON.stringify(savedState))
         : JSON.parse(JSON.stringify(DEFAULT_PARTS));
 
-<<<<<<< HEAD
-      if (!savedState) {
-        readLS(KEYS.CUSTOM_PARTS, []).forEach((cp) => {
-          if (cp && !base.some((p) => p.id === cp.id)) base.push(cp);
-        });
-        const savedColors = readLS(KEYS.PART_COLORS, {});
-        base.forEach((p) => { if (savedColors[p.id]) p.color = savedColors[p.id]; });
-        const deletedIds = readLS(KEYS.DELETED_EPS, []);
-        base.forEach((p) => { p.episodes = (p.episodes || []).filter((e) => !deletedIds.includes(e.id)); });
-        readLS(KEYS.CUSTOM_EPS, []).forEach(({ partId, ep }) => {
-          const part = base.find((p) => p.id === partId);
-          if (!part || !ep) return;
-          const idx = part.episodes.findIndex((e) => e.id === ep.id);
-          if (idx !== -1) part.episodes[idx] = ep; else part.episodes.push(ep);
-        });
-      }
-      return base;
-    }
-
-    let PARTS = loadInitialParts();
-
-    function persistPartsState() {
-      writeLS(KEYS.PARTS_STATE, PARTS);
-    }
-
-    /* ==================== 롱프레스(꾹 눌러) 드래그 순서 변경 ==================== */
-    function enableLongPressSort(container, itemSelector, onReorder) {
-      if (!container) return;
-      const items = Array.from(container.querySelectorAll(itemSelector));
-      items.forEach((el, idx) => {
-        el.dataset.sortIdx = String(idx);
-        let timer = null;
-        let dragging = false;
-        let startY = 0;
-        let overIdx = idx;
-
-        const clearState = () => {
-          if (timer) { clearTimeout(timer); timer = null; }
-          if (dragging) {
-            dragging = false;
-            el.classList.remove("is-dragging");
-            container.querySelectorAll(itemSelector).forEach((x) => x.classList.remove("is-drag-over"));
-            if (overIdx !== idx && overIdx >= 0) onReorder(idx, overIdx);
-          }
-        };
-
-        el.addEventListener("pointerdown", (e) => {
-          if (e.button !== 0 && e.pointerType === "mouse") return;
-          if (e.target.closest("button, input, textarea, select, label")) return;
-          startY = e.clientY;
-          overIdx = idx;
-          timer = setTimeout(() => {
-            dragging = true;
-            el.classList.add("is-dragging");
-            try { el.setPointerCapture(e.pointerId); } catch {}
-            if (navigator.vibrate) navigator.vibrate(18);
-          }, 260);
-        });
-
-        el.addEventListener("pointermove", (e) => {
-          if (!dragging) {
-            if (timer && Math.abs(e.clientY - startY) > 10) {
-              clearTimeout(timer);
-              timer = null;
-            }
-            return;
-          }
-          e.preventDefault();
-          const list = Array.from(container.querySelectorAll(itemSelector));
-          list.forEach((x) => x.classList.remove("is-drag-over"));
-          let targetIdx = idx;
-          for (let i = 0; i < list.length; i++) {
-            const rect = list[i].getBoundingClientRect();
-            if (e.clientY < rect.top + rect.height / 2) {
-              targetIdx = i;
-              list[i].classList.add("is-drag-over");
-              break;
-            }
-            targetIdx = list.length - 1;
-          }
-          overIdx = targetIdx;
-        });
-
-        el.addEventListener("pointerup", clearState);
-        el.addEventListener("pointercancel", clearState);
-      });
-    }
-
-=======
       if (!savedState) {
         readLS(KEYS.CUSTOM_PARTS, []).forEach((cp) => {
           if (cp && !base.some((p) => p.id === cp.id)) base.push(cp);
@@ -2950,7 +2721,6 @@
       });
     }
 
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
     let WIKI_LIST = readLS(KEYS.WIKI, DEFAULT_WIKI);
     let CHAR_LIST = readLS(KEYS.CHARS, DEFAULT_CHARS);
     let REL_LIST = readLS(KEYS.RELS, DEFAULT_RELS);
@@ -3171,14 +2941,7 @@
     document.getElementById("pv-code-input")?.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); submitPreviewAuth(); }
     });
-<<<<<<< HEAD
-    document.getElementById("pv-submit-btn")?.addEventListener("click", submitPreviewAuth);
-    document.getElementById("pv-code-input")?.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); submitPreviewAuth(); }
-    });
-=======
 
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
 try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catch {}
 
     function getInitialOpenPartId() {
@@ -3189,15 +2952,9 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         );
         if (foundPart) return foundPart.id;
       }
-<<<<<<< HEAD
-      const firstOpen = PARTS.find((p) => !p.sealed);
-      return firstOpen ? firstOpen.id : null;
- }
-=======
       const firstOpen = PARTS.find((p) => !p.sealed);
       return firstOpen ? firstOpen.id : null;
     }
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
 
     const state = {
       openPartId: getInitialOpenPartId(),
@@ -3312,44 +3069,6 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
     }
 
     let unlockObserver = null;
-    function matchesKeyword(text, kwStr) {
-      if (!kwStr || !text) return false;
-      return String(kwStr)
-        .split(",")
-        .map((k) => k.trim())
-        .filter(Boolean)
-        .some((k) => text.includes(k));
-    }
-
-    function openLoreModalAt(tab, focusId) {
-      state.loreTab = tab;
-      renderLore(focusId);
-      document.getElementById("lore-modal").classList.add("is-open");
-      if (focusId) {
-        setTimeout(() => {
-          const target = document.querySelector(`#lore-body [data-lore-id="${CSS.escape(focusId)}"]`);
-          if (target) {
-            target.scrollIntoView({ behavior: "smooth", block: "center" });
-            target.classList.add("lore-card-flash");
-            setTimeout(() => target.classList.remove("lore-card-flash"), 1800);
-          }
-        }, 60);
-      }
-    }
-
-    function scanVisibleParagraphsForUnlocks() {
-      const root = document.getElementById("reader-scroll");
-      if (!root || !readerOverlay.classList.contains("is-open")) return;
-      const rRect = root.getBoundingClientRect();
-      document.querySelectorAll("#reader-content .reader-para").forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        if (rect.top < rRect.bottom && rect.bottom > rRect.top) {
-          checkKeywordUnlocks(el.textContent || "");
-        }
-      });
-    }
-
-    let unlockObserver = null;
     function observeKeywordUnlocks() {
       if (unlockObserver) unlockObserver.disconnect();
       const scrollRoot = document.getElementById("reader-scroll") || null;
@@ -3362,15 +3081,11 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
           checkKeywordUnlocks(entry.target.textContent || "");
           unlockObserver.unobserve(entry.target);
         });
-<<<<<<< HEAD
-      }, { root: scrollRoot, rootMargin: "0px", threshold: 0.01 });
-=======
       }, {
         root: scrollRoot,
         rootMargin: "0px",
         threshold: 0.01
       });
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
 
       targets.forEach((el) => unlockObserver.observe(el));
       setTimeout(scanVisibleParagraphsForUnlocks, 120);
@@ -3716,11 +3431,6 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
 
         const tab = card.querySelector(".folder-tab");
         if (tab) {
-<<<<<<< HEAD
-          tab.textContent = isSealed ? "🔒" : part.num;
-          tab.style.top = `${26 + (idx % 5) * 76}px`;
-          tab.style.left = window.innerWidth <= 760 ? `${10 + (idx % 5) * 66}px` : "";
-=======
           const totalParts = Math.max(1, PARTS.length);
           const isMobile = window.innerWidth <= 760;
           tab.textContent = isSealed ? "🔒" : part.num;
@@ -3741,21 +3451,11 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
             tab.style.top = `${22 + idx * stepY}px`;
             tab.style.left = "";
           }
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
           tab.style.background = isOpen ? color : "#252532";
           tab.style.borderColor = isOpen ? color : "rgba(255,255,255,0.22)";
           tab.style.color = isOpen ? "#14141a" : (isSealed ? "#fbbf24" : color);
         }
         const spineNum = card.querySelector(".spine-num");
-<<<<<<< HEAD
-        if (spineNum) {
-          spineNum.textContent = isSealed ? `🔒 ${part.num}` : part.num;
-          spineNum.style.color = isSealed ? "#fbbf24" : color;
-        }
-        const spineTitle = card.querySelector(".spine-title");
-        if (spineTitle) spineTitle.textContent = part.title;
-
-=======
         if (spineNum) {
           spineNum.textContent = isSealed ? `🔒 ${part.num}` : part.num;
           spineNum.style.color = isSealed ? "#fbbf24" : color;
@@ -3763,15 +3463,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         const spineTitle = card.querySelector(".spine-title");
         if (spineTitle) spineTitle.textContent = isSealed ? "" : part.title;
 
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
         const partTag = card.querySelector(".folder-part-tag");
-<<<<<<< HEAD
-        if (partTag) partTag.textContent = part.tag || `PART ${part.num}`;
-        const partTitle = card.querySelector(".folder-part-title");
-        if (partTitle) partTitle.textContent = part.title;
-        const partDesc = card.querySelector(".folder-part-desc");
-        if (partDesc) partDesc.textContent = part.desc || "";
-=======
         if (partTag) {
           partTag.textContent = isSealed ? "" : (part.tag || `PART ${part.num}`);
           partTag.style.color = color;
@@ -3780,21 +3472,13 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         if (partTitle) partTitle.textContent = isSealed ? "" : part.title;
         const partDesc = card.querySelector(".folder-part-desc");
         if (partDesc) partDesc.textContent = isSealed ? "" : (part.desc || "");
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
 
         const epList = card.querySelector(".ep-list");
         if (epList) {
-<<<<<<< HEAD
-          if (isSealed) {
-            epList.innerHTML = `<div class="folder-sealed-notice">🔒 <strong>봉인된 조사철</strong><br/>${escapeHtml(part.sealedNote || "추후 공개 예정입니다.")}</div>`;
-            return;
-          }
-=======
           if (isSealed) {
             epList.innerHTML = "";
             return;
           }
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
           const eps = (part.episodes || []).filter((e) => !e.isDraft);
           epList.innerHTML = eps.length
             ? eps.map((ep) => {
@@ -3869,16 +3553,6 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         syncCard(card, PARTS[i], i);
         card.addEventListener("click", (e) => {
           if (e.target.closest(".ep-row")) return;
-<<<<<<< HEAD
-          const p = PARTS.find((x) => x.id === card.dataset.partId);
-          if (!p) return;
-          if (p.sealed) {
-            showUnlockToast("🔒 봉인된 조사철", p.sealedNote || `${p.title} — 추후 공개 예정입니다.`);
-            return;
-          }
-          if (state.openPartId !== p.id) {
-            state.openPartId = p.id;
-=======
           const p = PARTS.find((x) => x.id === card.dataset.partId);
           if (!p) return;
           if (p.sealed) {
@@ -3891,7 +3565,6 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
           }
           if (state.openPartId !== p.id) {
             state.openPartId = p.id;
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
             renderFolders();
           }
         });
@@ -4340,7 +4013,6 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       scanVisibleParagraphsForUnlocks();
       if (saveReadTimer) clearTimeout(saveReadTimer);
       saveReadTimer = setTimeout(saveLastReadProgress, 250);
-      scanVisibleParagraphsForUnlocks();
     });
 
     function renderStarRow(containerId, value, onPick) {
@@ -4716,24 +4388,6 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       if (state.pendingNextEpId) openEpisode(state.pendingNextEpId);
     });
 
-<<<<<<< HEAD
-    document.getElementById("next-rate-close")?.addEventListener("click", () => {
-        state.modalRating = 0;
-        document.getElementById("next-rate-modal")?.classList.remove("is-open");
-      });
-      document.getElementById("next-rate-skip-btn")?.addEventListener("click", () => {
-        state.modalRating = 0;
-        document.getElementById("next-rate-modal")?.classList.remove("is-open");
-        if (state.pendingNextEpId) openEpisode(state.pendingNextEpId);
-      });
-      document.getElementById("next-rate-modal")?.addEventListener("click", (e) => {
-        if (e.target === e.currentTarget) {
-          state.modalRating = 0;
-          e.currentTarget.classList.remove("is-open");
-        }
-      });
-
-=======
     document.getElementById("next-rate-close")?.addEventListener("click", () => {
       state.modalRating = 0;
       document.getElementById("next-rate-modal")?.classList.remove("is-open");
@@ -4751,7 +4405,6 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
     });
 
     let memoCloudTimer = null;
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
     document.getElementById("reader-private-memo").addEventListener("input", (e) => {
       if (!state.currentEpId) return;
       const epId = state.currentEpId;
@@ -5264,53 +4917,6 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
 
     /* ==================== LORE MODAL ==================== */
     function updateLoreBadge() {
-<<<<<<< HEAD
-      const badge = document.getElementById("lore-progress-badge");
-      if (!badge) return;
-      const pubWiki = WIKI_LIST.filter((w) => w.public !== false);
-      const pubChar = CHAR_LIST.filter((c) => c.public !== false);
-      const pubRel = REL_LIST.filter((r) => r.public !== false);
-      let total = 0;
-      let unlocked = 0;
-
-      const countItem = (item) => {
-        total += 1;
-        if (!item.keyword || UNLOCKED.has(item.id)) unlocked += 1;
-        (item.subEntries || []).forEach((sub) => {
-          total += 1;
-          if (!sub.keyword || UNLOCKED.has(sub.id)) unlocked += 1;
-        });
-      };
-      pubWiki.forEach(countItem);
-      pubChar.forEach(countItem);
-      pubRel.forEach(countItem);
-
-      if (!total) { badge.style.display = "none"; return; }
-      badge.textContent = `${unlocked}/${total}`;
-      badge.style.display = "inline-block";
-      badge.classList.toggle("is-complete", unlocked === total);
-    }
-    function renderSubEntriesHtml(subEntries) {
-      if (!Array.isArray(subEntries) || !subEntries.length) return "";
-      return `
-        <div class="lore-sub-list">
-          ${subEntries.map((sub) => {
-            const open = !sub.keyword || UNLOCKED.has(sub.id);
-            if (!open) {
-              return `<div class="lore-sub-item is-locked">🔒 추가 기록 잠금${sub.label ? ` (${escapeHtml(sub.label)})` : ""} — 본문에서 단서를 발견하면 해제됩니다.</div>`;
-            }
-            return `<div class="lore-sub-item">${sub.label ? `<strong style="color:#facc15;margin-right:6px;">[${escapeHtml(sub.label)}]</strong>` : ""}<span style="white-space:pre-wrap;">${escapeHtml(sub.text || "")}</span></div>`;
-          }).join("")}
-        </div>
-      `;
-    }
-
-   const unlocked = allPub.filter((item) => !item.keyword || UNLOCKED.has(item.id)).length;
-   badge.textContent = `${unlocked}/${total}`;
-   badge.style.display = "inline-block";
-   badge.classList.toggle("is-complete", unlocked === total);
- }
-=======
       const badge = document.getElementById("lore-progress-badge");
       if (!badge) return;
       const pubWiki = WIKI_LIST.filter((w) => w.public !== false);
@@ -5355,7 +4961,6 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       `;
     }
 
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
     function renderLore() {
       updateLoreBadge();
       document.querySelectorAll("[data-lore-tab]").forEach((b) => b.classList.toggle("is-active", b.dataset.loreTab === state.loreTab));
@@ -6018,23 +5623,6 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
     });
     document.getElementById("writer-preview-pub-btn")?.addEventListener("click", () => publishWriterEpisode(false, true));
 
-<<<<<<< HEAD
-    let editingPartId = null;
-
-    function resetPartForm() {
-      editingPartId = null;
-      document.getElementById("new-part-title").value = "";
-      document.getElementById("new-part-tag").value = "";
-      document.getElementById("new-part-desc").value = "";
-      document.getElementById("new-part-color").value = "#60a5fa";
-      document.getElementById("new-part-sealed").checked = false;
-      document.getElementById("new-part-sealed-note").value = "";
-      document.getElementById("add-part-btn").textContent = "부 추가";
-      document.getElementById("cancel-part-edit-btn").style.display = "none";
-    }
-    document.getElementById("cancel-part-edit-btn")?.addEventListener("click", resetPartForm);
-
-=======
     let editingPartId = null;
 
     function resetPartForm() {
@@ -6078,7 +5666,6 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       return { deleted: 0, failed: 0 };
     }
 
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
     function populateWriterParts() {
       const prev = writerPartSelect.value;
       writerPartSelect.innerHTML = PARTS.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.num)} · ${escapeHtml(p.title)}${p.sealed ? " 🔒" : ""}</option>`).join("");
@@ -6108,12 +5695,10 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
 
       colorBox.querySelectorAll("[data-part-color]").forEach((picker) => {
         picker.addEventListener("input", (e) => {
-          const part = PARTS.find((p) => p.id === e.currentTarget.dataset.partColor);
+          const id = e.currentTarget.dataset.partColor;
+          const next = e.currentTarget.value;
+          const part = PARTS.find((p) => p.id === id);
           if (!part) return;
-<<<<<<< HEAD
-          part.color = e.currentTarget.value;
-          persistPartsState();
-=======
           part.color = next;
           const label = e.currentTarget.closest(".sort-item")?.querySelector("strong");
           if (label) label.style.color = next;
@@ -6121,70 +5706,9 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
           map[id] = next;
           writeLS(KEYS.PART_COLORS, map);
           persistPartsState();
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
           renderFolders();
-          const label = e.currentTarget.closest(".sort-item")?.querySelector("strong");
-          if (label) label.style.color = part.color;
         });
       });
-<<<<<<< HEAD
-
-      colorBox.querySelectorAll("[data-part-seal]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const part = PARTS.find((p) => p.id === btn.dataset.partSeal);
-          if (!part) return;
-          part.sealed = !part.sealed;
-          persistPartsState();
-          renderFolders();
-          populateWriterParts();
-          flashWriterStatus(part.sealed ? `'${part.title}' 봉인 처리됨` : `'${part.title}' 공개 해제됨`);
-        });
-      });
-
-      colorBox.querySelectorAll("[data-part-edit]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const part = PARTS.find((p) => p.id === btn.dataset.partEdit);
-          if (!part) return;
-          editingPartId = part.id;
-          document.getElementById("new-part-title").value = part.title || "";
-          document.getElementById("new-part-tag").value = part.tag || "";
-          document.getElementById("new-part-desc").value = part.desc || "";
-          document.getElementById("new-part-color").value = /^#[0-9a-fA-F]{6}$/.test(part.color || "") ? part.color : "#60a5fa";
-          document.getElementById("new-part-sealed").checked = Boolean(part.sealed);
-          document.getElementById("new-part-sealed-note").value = part.sealedNote || "";
-          document.getElementById("add-part-btn").textContent = "부 수정 저장";
-          document.getElementById("cancel-part-edit-btn").style.display = "inline-flex";
-        });
-      });
-
-      colorBox.querySelectorAll("[data-part-del]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const part = PARTS.find((p) => p.id === btn.dataset.partDel);
-          if (!part) return;
-          if (PARTS.length <= 1) { alert("최소 1개의 부는 남아 있어야 합니다."); return; }
-          if (!confirm(`'${part.title}' 조사철을 삭제할까요?\n안에 포함된 파일 ${(part.episodes || []).length}개도 함께 삭제됩니다.`)) return;
-          PARTS = PARTS.filter((p) => p.id !== part.id);
-          PARTS.forEach((p, idx) => { p.num = String(idx + 1).padStart(2, "0"); });
-          if (editingPartId === part.id) resetPartForm();
-          persistPartsState();
-          renderFolders();
-          populateWriterParts();
-          renderWriterEpisodes();
-          flashWriterStatus(`'${part.title}' 삭제 완료`);
-        });
-      });
-
-      enableLongPressSort(colorBox, ".sort-item", (fromIdx, toIdx) => {
-        const [moved] = PARTS.splice(fromIdx, 1);
-        PARTS.splice(toIdx, 0, moved);
-        PARTS.forEach((p, idx) => { p.num = String(idx + 1).padStart(2, "0"); });
-        persistPartsState();
-        renderFolders();
-        populateWriterParts();
-        renderWriterEpisodes();
-        flashWriterStatus("부 순서가 변경되었습니다.");
-      });
-=======
 
       colorBox.querySelectorAll("[data-part-seal]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -6250,7 +5774,6 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         renderWriterEpisodes();
         flashWriterStatus("부 순서가 변경되었습니다. [사이트에 바로 공개]로 반영하세요.");
       });
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
     }
 
     function persistCustomEpisode(partId, ep) {
@@ -6497,43 +6020,6 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       const title = document.getElementById("new-part-title").value.trim();
       if (!title) { flashWriterStatus("부 제목을 입력해 주세요."); return; }
       const color = document.getElementById("new-part-color").value || "#60a5fa";
-<<<<<<< HEAD
-      const tag = document.getElementById("new-part-tag").value.trim();
-      const desc = document.getElementById("new-part-desc").value.trim();
-      const sealed = document.getElementById("new-part-sealed").checked;
-      const sealedNote = document.getElementById("new-part-sealed-note").value.trim();
-
-      if (editingPartId) {
-        const target = PARTS.find((p) => p.id === editingPartId);
-        if (target) {
-          target.title = title;
-          target.color = color;
-          target.tag = tag || `${target.num}부`;
-          target.desc = desc;
-          target.sealed = sealed;
-          target.sealedNote = sealedNote;
-        }
-        resetPartForm();
-        persistPartsState();
-        populateWriterParts();
-        renderFolders();
-        flashWriterStatus(`'${title}' 수정 완료`);
-        return;
-      }
-
-      const num = String(PARTS.length + 1).padStart(2, "0");
-      const np = {
-        id: `kwh-p-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-        num,
-        tag: tag || `${PARTS.length + 1}부`,
-        title,
-        desc: desc || "새로 추가된 조사철입니다.",
-        color,
-        sealed,
-        sealedNote,
-        episodes: []
-      };
-=======
       const tag = document.getElementById("new-part-tag").value.trim();
       const desc = document.getElementById("new-part-desc").value.trim();
       const sealed = document.getElementById("new-part-sealed").checked;
@@ -6569,16 +6055,10 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         sealedNote,
         episodes: []
       };
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
       PARTS.push(np);
-<<<<<<< HEAD
-      resetPartForm();
-      persistPartsState();
-=======
       const cm = readLS(KEYS.PART_COLORS, {}); cm[np.id] = color; writeLS(KEYS.PART_COLORS, cm);
       resetPartForm();
       persistPartsState();
->>>>>>> 6990d9e03a7843ca926d143adc6d2bb96287d315
       populateWriterParts();
       writerPartSelect.value = np.id;
       renderFolders();

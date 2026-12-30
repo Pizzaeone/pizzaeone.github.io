@@ -833,6 +833,24 @@
       font-size: 12.5px;
       color: var(--scene-muted);
     }
+    .writer-badge {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(250, 204, 21, 0.18);
+      color: #facc15;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      vertical-align: middle;
+    }
+    .comment-time {
+      margin-left: 6px;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--scene-muted);
+    }
 
     /* Inline Highlight Bar synchronized with scene theme */
     .hl-bar {
@@ -1114,6 +1132,7 @@
         <h1 class="archive-title">비공개 조사철 제1981-08호</h1>
         <p class="archive-sub">“국가는 지웠으나, 우리는 거기 있었다.” — 파일철을 눌러 수록된 기록을 열람하세요.</p>
       </div>
+      <button type="button" id="resume-read-btn" class="chip-btn is-active" style="display:none;"></button>
     </div>
     <section id="folder-deck" class="folder-deck" aria-label="조사철 부 목록"></section>
   </main>
@@ -1153,6 +1172,22 @@
           <div class="rs-btn-group">
             <button type="button" class="chip-btn" data-rs-font="serif">명조</button>
             <button type="button" class="chip-btn" data-rs-font="sans">고딕</button>
+          </div>
+        </div>
+        <div class="rs-row">
+          <div class="rs-label"><span>줄간격</span></div>
+          <div class="rs-btn-group">
+            <button type="button" class="chip-btn" data-rs-lh="1.7">좁게</button>
+            <button type="button" class="chip-btn" data-rs-lh="1.95">보통</button>
+            <button type="button" class="chip-btn" data-rs-lh="2.25">넓게</button>
+          </div>
+        </div>
+        <div class="rs-row">
+          <div class="rs-label"><span>본문 폭</span></div>
+          <div class="rs-btn-group">
+            <button type="button" class="chip-btn" data-rs-width="620">좁게</button>
+            <button type="button" class="chip-btn" data-rs-width="720">보통</button>
+            <button type="button" class="chip-btn" data-rs-width="860">넓게</button>
           </div>
         </div>
         <div class="rs-row">
@@ -1489,6 +1524,7 @@
                   <button type="button" id="gh-token-save-btn" class="chip-btn">저장</button>
                 </div>
                 <hr style="border:none;border-top:1px solid var(--line);margin:4px 0;" />
+                <button type="button" id="sync-server-btn" class="chip-btn" style="width:100%;">🔄 서버 최신 원고로 맞추기</button>
                 <button type="button" id="export-backup-btn" class="chip-btn" style="width:100%;">💾 전체 백업 저장 (.json)</button>
                 <label class="chip-btn" style="width:100%;cursor:pointer;">
                   📂 백업 불러오기 (.json)
@@ -2228,6 +2264,8 @@
     const readerPrefs = {
       size: 17,
       font: "serif",
+      lh: 1.95,
+      width: 720,
       theme: "auto",
       ...readLS(READER_PREFS_KEY, {})
     };
@@ -2241,8 +2279,14 @@
 
     function applyReaderPrefs() {
       const size = Math.min(26, Math.max(13, Number(readerPrefs.size) || 17));
+      const lh = Number(readerPrefs.lh) || 1.95;
+      const width = Number(readerPrefs.width) || 720;
       readerPrefs.size = size;
+      readerPrefs.lh = lh;
+      readerPrefs.width = width;
       readerOverlay.style.setProperty("--reader-size", `${size}px`);
+      readerOverlay.style.setProperty("--reader-lh", String(lh));
+      readerOverlay.style.setProperty("--reader-width", `${width}px`);
       readerOverlay.style.setProperty(
         "--reader-font",
         readerPrefs.font === "sans"
@@ -2253,6 +2297,12 @@
       if (sizeEl) sizeEl.textContent = `${size}px`;
       document.querySelectorAll("[data-rs-font]").forEach((b) =>
         b.classList.toggle("is-active", b.dataset.rsFont === readerPrefs.font)
+      );
+      document.querySelectorAll("[data-rs-lh]").forEach((b) =>
+        b.classList.toggle("is-active", Number(b.dataset.rsLh) === lh)
+      );
+      document.querySelectorAll("[data-rs-width]").forEach((b) =>
+        b.classList.toggle("is-active", Number(b.dataset.rsWidth) === width)
       );
       document.querySelectorAll("[data-rs-theme]").forEach((b) =>
         b.classList.toggle("is-active", b.dataset.rsTheme === readerPrefs.theme)
@@ -2293,6 +2343,18 @@
         applyReaderPrefs();
       });
     });
+    document.querySelectorAll("[data-rs-lh]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        readerPrefs.lh = Number(btn.dataset.rsLh);
+        applyReaderPrefs();
+      });
+    });
+    document.querySelectorAll("[data-rs-width]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        readerPrefs.width = Number(btn.dataset.rsWidth);
+        applyReaderPrefs();
+      });
+    });
     document.querySelectorAll("[data-rs-theme]").forEach((btn) => {
       btn.addEventListener("click", () => {
         readerPrefs.theme = btn.dataset.rsTheme;
@@ -2329,11 +2391,48 @@
       }
     }
 
+    const LAST_READ_KEY = "kwh_last_read";
+    let saveReadTimer = null;
+
+    function saveLastReadProgress() {
+      if (!state.currentEpId) return;
+      const found = getAllEpisodes(false).find((x) => x.id === state.currentEpId);
+      if (!found) return;
+      const max = readerScroll.scrollHeight - readerScroll.clientHeight;
+      const pct = max > 0 ? Math.min(100, Math.max(0, Math.round((readerScroll.scrollTop / max) * 100))) : 0;
+      writeLS(LAST_READ_KEY, {
+        epId: found.id,
+        epLabel: found.epLabel,
+        title: found.title,
+        pct,
+        scrollTop: Math.round(readerScroll.scrollTop)
+      });
+      renderResumeBtn();
+    }
+
+    function renderResumeBtn() {
+      const btn = document.getElementById("resume-read-btn");
+      if (!btn) return;
+      const last = readLS(LAST_READ_KEY, null);
+      if (!last || !last.epId) { btn.style.display = "none"; return; }
+      const exists = getAllEpisodes(false).find((x) => x.id === last.epId);
+      if (!exists) { btn.style.display = "none"; return; }
+      btn.textContent = `▶ 이어보기 · ${exists.epLabel}${last.pct ? ` (${last.pct}%)` : ""}`;
+      btn.style.display = "inline-flex";
+    }
+
+    document.getElementById("resume-read-btn")?.addEventListener("click", () => {
+      const last = readLS(LAST_READ_KEY, null);
+      if (last && last.epId) openEpisode(last.epId, { restoreScroll: true });
+    });
+
     readerScroll.addEventListener("scroll", () => {
       const max = readerScroll.scrollHeight - readerScroll.clientHeight;
       const pct = max > 0 ? Math.min(100, Math.max(0, (readerScroll.scrollTop / max) * 100)) : 0;
       document.getElementById("reader-progress-fill").style.width = `${pct}%`;
       evaluateScrollTriggers(readerScroll, readerContent, false);
+      if (saveReadTimer) clearTimeout(saveReadTimer);
+      saveReadTimer = setTimeout(saveLastReadProgress, 250);
     });
 
     function renderStarRow(containerId, value, onPick) {
@@ -2389,7 +2488,7 @@
       });
     }
 
-    function openEpisode(epId) {
+    function openEpisode(epId, opts = {}) {
       const allPub = getAllEpisodes(false);
       const found = getAllEpisodes(true).find((x) => x.id === epId);
       if (!found) return;
@@ -2450,13 +2549,23 @@
       nextBtn.style.display = nextEp ? "inline-flex" : "none";
       if (nextEp) nextBtn.textContent = `다음 파일: ${nextEp.epLabel} →`;
 
+      const nextHash = `#ep=${encodeURIComponent(found.id)}`;
+      if (!opts.fromHash && location.hash !== nextHash) {
+        try { history.pushState({ epId: found.id }, "", nextHash); } catch {}
+      }
+
       readerOverlay.classList.add("is-open");
-      readerScroll.scrollTop = 0;
-      document.getElementById("reader-progress-fill").style.width = "0%";
+      const last = readLS(LAST_READ_KEY, null);
+      const targetTop = (opts.restoreScroll && last && last.epId === found.id && last.scrollTop > 0) ? last.scrollTop : 0;
+      readerScroll.scrollTop = targetTop;
+      const maxScroll = readerScroll.scrollHeight - readerScroll.clientHeight;
+      const initPct = maxScroll > 0 ? Math.min(100, Math.max(0, (targetTop / maxScroll) * 100)) : 0;
+      document.getElementById("reader-progress-fill").style.width = `${initPct}%`;
       readerSheet.classList.remove("is-turning");
       void readerSheet.offsetWidth;
       readerSheet.classList.add("is-turning");
 
+      saveLastReadProgress();
       setTimeout(() => evaluateScrollTriggers(readerScroll, readerContent, false), 60);
       observeKeywordUnlocks();
     }
@@ -2629,14 +2738,63 @@
     });
     document.getElementById("reader-memo-btn").addEventListener("click", openMemoModal);
     document.getElementById("memo-close-btn").addEventListener("click", () => document.getElementById("memo-modal").classList.remove("is-open"));
-    document.getElementById("reader-close-btn").addEventListener("click", () => {
+    function closeReader(fromHash) {
+      saveLastReadProgress();
       document.getElementById("hl-bar").classList.remove("is-open");
       document.getElementById("fn-popover").classList.remove("is-open");
+      readerSettingsPanel?.classList.remove("is-open");
+      readerSettingsBtn?.classList.remove("is-active");
       readerOverlay.classList.remove("is-open");
       stopBgm();
       if (unsubRatings) { unsubRatings(); unsubRatings = null; }
       if (unsubComments) { unsubComments(); unsubComments = null; }
       if (unlockObserver) unlockObserver.disconnect();
+      if (!fromHash && location.hash.startsWith("#ep=")) {
+        if (history.state && history.state.epId) history.back();
+        else {
+          try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+        }
+      }
+    }
+    document.getElementById("reader-close-btn").addEventListener("click", () => closeReader(false));
+
+    function handleRouteFromHash() {
+      if (location.hash.startsWith("#ep=")) {
+        const id = decodeURIComponent(location.hash.slice(4));
+        if (readerOverlay.classList.contains("is-open") && state.currentEpId === id) return;
+        const exists = getAllEpisodes(true).find((x) => x.id === id);
+        if (exists) {
+          state.openPartId = exists.part.id;
+          renderFolders();
+          openEpisode(id, { fromHash: true });
+        }
+      } else if (readerOverlay.classList.contains("is-open")) {
+        closeReader(true);
+      }
+    }
+    window.addEventListener("popstate", handleRouteFromHash);
+    window.addEventListener("hashchange", handleRouteFromHash);
+
+    document.addEventListener("keydown", (e) => {
+      if (!readerOverlay.classList.contains("is-open")) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      const anyModalOpen = ["memo-modal", "next-rate-modal", "shelf-modal", "lore-modal", "writer-modal", "pin-modal"]
+        .some((id) => document.getElementById(id)?.classList.contains("is-open"));
+      if (anyModalOpen) return;
+
+      if (e.key === "Escape") {
+        if (readerSettingsPanel?.classList.contains("is-open")) {
+          readerSettingsPanel.classList.remove("is-open");
+          readerSettingsBtn?.classList.remove("is-active");
+        } else {
+          closeReader(false);
+        }
+      } else if (e.key === "ArrowLeft" && state.pendingPrevEpId) {
+        openEpisode(state.pendingPrevEpId);
+      } else if (e.key === "ArrowRight" && state.pendingNextEpId) {
+        openEpisode(state.pendingNextEpId);
+      }
     });
 
     /* ==================== COMMENTS & REPLIES ==================== */
@@ -2651,6 +2809,14 @@
       if (document.getElementById("cmt-pin-nick").checked) saveNickPref();
     });
 
+    function formatCommentTime(ts) {
+      if (!ts) return "";
+      const d = typeof ts?.toDate === "function" ? ts.toDate() : new Date(ts);
+      if (Number.isNaN(d.getTime())) return "";
+      const p = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
     function renderComments(epId, cloudList) {
       const box = document.getElementById("reader-comments-list");
       const isCloud = Array.isArray(cloudList);
@@ -2662,10 +2828,15 @@
         ? list.map((c) => {
           const authorName = c.author || c.nickname || "익명";
           const canDelCmt = !isCloud || isWriterAuthed || (c.voterId && c.voterId === myVoterId);
+          const timeStr = formatCommentTime(c.createdAt);
           return `
           <div class="comment-item">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <strong style="font-size:12.5px;">${escapeHtml(authorName)}</strong>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span>
+                <strong style="font-size:12.5px;">${escapeHtml(authorName)}</strong>
+                ${c.isWriter ? `<span class="writer-badge">기록자</span>` : ""}
+                ${timeStr ? `<span class="comment-time">${escapeHtml(timeStr)}</span>` : ""}
+              </span>
               <span style="display:flex;gap:8px;font-size:11.5px;">
                 <button type="button" data-cmt-reply="${escapeHtml(c.id)}" style="color:var(--scene-muted);">답글</button>
                 ${canDelCmt ? `<button type="button" data-cmt-del="${escapeHtml(c.id)}" style="color:#f87171;">삭제</button>` : ""}
@@ -2674,14 +2845,19 @@
             <div style="font-size:13px;line-height:1.55;">${escapeHtml(c.text)}</div>
             ${(c.replies || []).map((r) => {
               const canDelRep = !isCloud || isWriterAuthed || (r.voterId && r.voterId === myVoterId);
+              const rTime = formatCommentTime(r.createdAt);
               return `
               <div class="comment-reply" style="display:flex;justify-content:space-between;gap:8px;">
-                <span><strong style="color:var(--scene-text);">${escapeHtml(r.author || "익명")}</strong> · ${escapeHtml(r.text)}</span>
-                ${canDelRep ? `<button type="button" data-rep-del="${escapeHtml(c.id)}::${escapeHtml(r.id)}" style="color:#f87171;font-size:11px;">삭제</button>` : ""}
+                <span>
+                  <strong style="color:var(--scene-text);">${escapeHtml(r.author || "익명")}</strong>${r.isWriter ? `<span class="writer-badge">기록자</span>` : ""}
+                  · ${escapeHtml(r.text)}
+                  ${rTime ? `<span class="comment-time">${escapeHtml(rTime)}</span>` : ""}
+                </span>
+                ${canDelRep ? `<button type="button" data-rep-del="${escapeHtml(c.id)}::${escapeHtml(r.id)}" style="color:#f87171;font-size:11px;flex-shrink:0;">삭제</button>` : ""}
               </div>`;
             }).join("")}
             <div data-reply-box="${escapeHtml(c.id)}" style="display:none;gap:6px;margin-top:4px;flex-wrap:wrap;">
-              <input data-reply-input="${escapeHtml(c.id)}" placeholder="답글 입력..." style="flex:1;min-width:140px;padding:6px 9px;font-size:12px;" />
+              <input data-reply-input="${escapeHtml(c.id)}" placeholder="답글 입력 후 Enter..." style="flex:1;min-width:140px;padding:6px 9px;font-size:12px;" />
               <button type="button" class="chip-btn" data-reply-send="${escapeHtml(c.id)}" style="padding:6px 10px;font-size:12px;">등록</button>
             </div>
           </div>
@@ -2721,23 +2897,30 @@
           if (inp && rb.style.display === "flex") inp.focus();
         }
       }));
+      box.querySelectorAll("[data-reply-input]").forEach((inp) => inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.isComposing) {
+          e.preventDefault();
+          box.querySelector(`[data-reply-send="${inp.dataset.replyInput}"]`)?.click();
+        }
+      }));
       box.querySelectorAll("[data-reply-send]").forEach((btn) => btn.addEventListener("click", async () => {
         const cid = btn.dataset.replySend;
         const inp = box.querySelector(`[data-reply-input="${cid}"]`);
         const text = inp ? inp.value.trim() : "";
         if (!text) return;
-        const author = document.getElementById("cmt-author-input").value.trim() || "익명";
+        const author = document.getElementById("cmt-author-input").value.trim() || (isWriterAuthed ? "기록자" : "익명");
         saveNickPref();
+        const replyObj = { id: `r-${Date.now()}`, author, text, voterId: myVoterId, isWriter: Boolean(isWriterAuthed), createdAt: Date.now() };
         if (isCloud && window.KWH_CLOUD) {
           const target = list.find((c) => c.id === cid);
           if (!target) return;
-          const nextReplies = [...(target.replies || []), { id: `r-${Date.now()}`, author, text, voterId: myVoterId }];
+          const nextReplies = [...(target.replies || []), replyObj];
           await window.KWH_CLOUD.updateCommentReplies(cid, nextReplies);
         } else {
           const target = (COMMENTS[epId] || []).find((c) => c.id === cid);
           if (!target) return;
           target.replies = Array.isArray(target.replies) ? target.replies : [];
-          target.replies.push({ id: `r-${Date.now()}`, author, text });
+          target.replies.push(replyObj);
           writeLS(KEYS.COMMENTS, COMMENTS);
           renderComments(epId);
         }
@@ -2747,14 +2930,14 @@
     document.getElementById("cmt-submit-btn").addEventListener("click", async () => {
       const epId = state.currentEpId;
       if (!epId) return;
-      const author = document.getElementById("cmt-author-input").value.trim() || "익명";
+      const author = document.getElementById("cmt-author-input").value.trim() || (isWriterAuthed ? "기록자" : "익명");
       const textInput = document.getElementById("cmt-text-input");
       const text = textInput.value.trim();
       if (!text) return;
       saveNickPref();
       if (window.KWH_CLOUD) {
         try {
-          await window.KWH_CLOUD.addComment(epId, author, text);
+          await window.KWH_CLOUD.addComment(epId, author, text, isWriterAuthed);
           textInput.value = "";
         } catch (err) {
           alert("댓글 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.");
@@ -2762,10 +2945,17 @@
         }
       } else {
         COMMENTS[epId] = Array.isArray(COMMENTS[epId]) ? COMMENTS[epId] : [];
-        COMMENTS[epId].unshift({ id: `c-${Date.now()}`, author, text, replies: [] });
+        COMMENTS[epId].unshift({ id: `c-${Date.now()}`, author, text, isWriter: Boolean(isWriterAuthed), createdAt: Date.now(), replies: [] });
         writeLS(KEYS.COMMENTS, COMMENTS);
         textInput.value = "";
         renderComments(epId);
+      }
+    });
+
+    document.getElementById("cmt-text-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        document.getElementById("cmt-submit-btn").click();
       }
     });
 
@@ -2794,6 +2984,13 @@
         statusEl.textContent = "정오표 제보가 접수되었습니다.";
       }
       setTimeout(() => { statusEl.textContent = ""; }, 2600);
+    });
+
+    document.getElementById("typo-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        document.getElementById("typo-submit-btn").click();
+      }
     });
 
     /* ==================== LORE MODAL ==================== */
@@ -3635,6 +3832,16 @@ relBox.querySelectorAll("[data-wr-del]").forEach((b) => b.addEventListener("clic
 
     // Init
     renderFolders();
+    document.getElementById("sync-server-btn")?.addEventListener("click", () => {
+      if (!confirm("현재 브라우저의 로컬 원고·관련 기록 캐시를 비우고 서버(data.js) 최신 공개본으로 맞출까요?\n※ 아직 공개하지 않은 퇴고 글이 있다면 먼저 전체 백업(.json)을 저장하세요.")) return;
+      [KEYS.CUSTOM_PARTS, KEYS.CUSTOM_EPS, KEYS.DELETED_EPS, KEYS.PART_COLORS, KEYS.WIKI, KEYS.CHARS, KEYS.RELS].forEach((k) => {
+        try { localStorage.removeItem(k); } catch {}
+      });
+      location.reload();
+    });
+
+    renderResumeBtn();
+    handleRouteFromHash();
 
     function initCloudBindings() {
       if (!window.KWH_CLOUD) return;
@@ -3708,12 +3915,13 @@ relBox.querySelectorAll("[data-wr-del]").forEach((b) => b.addEventListener("clic
         }, (err) => console.error("댓글 구독 오류:", err));
       },
 
-      async addComment(epId, author, text) {
+      async addComment(epId, author, text, isWriter) {
         return addDoc(collection(db, "comments"), {
           epId: String(epId),
           author: (author || "익명").trim().slice(0, 24),
           text: text.trim().slice(0, 1000),
           voterId,
+          isWriter: Boolean(isWriter),
           replies: [],
           createdAt: serverTimestamp()
         });

@@ -1678,6 +1678,7 @@
   </style>
 </head>
 <body>
+  <div id="yt-bgm-host" aria-hidden="true" style="position:fixed;left:-9999px;bottom:0;width:240px;height:135px;opacity:0.001;pointer-events:none;overflow:hidden;z-index:-1;"></div>
   <div id="toast-wrap" class="toast-wrap"></div>
   <div id="fn-popover" class="fn-popover" role="dialog" aria-label="각주 설명"></div>
 
@@ -1687,7 +1688,7 @@
       <span>KILROY WAS HERE</span>
     </div>
     <nav class="header-actions">
-      <button type="button" id="open-notice-btn" class="chip-btn">열람 안내</button>
+      <button type="button" id="open-notice-btn" class="chip-btn">조사 안내</button>
       <div class="header-theme-wrap">
         <button type="button" id="header-theme-btn" class="chip-btn" aria-label="서류 용지 테마 변경">🌓 용지</button>
         <div id="header-theme-pop" class="header-theme-pop" role="dialog" aria-label="전체 테마 선택">
@@ -1869,6 +1870,7 @@
         <strong id="wp-heading" style="font-size:13.5px;">미리보기</strong>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button type="button" id="wp-sound-btn" class="chip-btn speaker-btn" aria-label="미리보기 소리 켜기/끄기" style="display:none;">🔇</button>
         <button type="button" id="wp-toggle-tags-btn" class="chip-btn is-active">감찰자 전용 연출 태그 보기 ON</button>
       </div>
     </div>
@@ -2079,7 +2081,7 @@
               <button type="button" class="chip-btn" data-bgm-insert="[[BGM:piano|피아노]]">피아노</button>
               <button type="button" class="chip-btn" data-bgm-insert="[[BGM:tension|긴장]]">긴장</button>
               <button type="button" class="chip-btn" data-bgm-insert="[[BGM:none]]">정지</button>
-              <input id="bgm-url-in" class="field" placeholder="음원 URL" style="flex:1;min-width:140px;" />
+              <input id="bgm-url-in" class="field" placeholder="음원 URL 또는 유튜브 링크" style="flex:1;min-width:160px;" />
               <button type="button" id="bgm-url-insert-btn" class="chip-btn is-active">URL 삽입</button>
               <input id="bgm-file-in" type="file" accept="audio/*" style="font-size:11.5px;max-width:190px;" />
             </div>
@@ -2967,7 +2969,8 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       pendingPrevEpId: null,
       modalRating: 0,
       writerPreviewShowTags: true,
-      wpSceneTheme: "default"
+      wpSceneTheme: "default",
+      wpSoundEnabled: false
     };
 
     let pendingSelection = null;
@@ -2977,6 +2980,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
     let audioCtx = null;
     let activeBgmStop = null;
     let activeAudioEl = null;
+    let activeYtIframe = null;
 
     const readerOverlay = document.getElementById("reader-overlay");
     const readerScroll = document.getElementById("reader-scroll");
@@ -3133,19 +3137,111 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
     }
 
     /* ==================== SILENT SCROLL-DRIVEN AUDIO ENGINE ==================== */
+    function parseYouTubeUrl(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return null;
+      let u;
+      try {
+        u = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`);
+      } catch {
+        return null;
+      }
+      const host = u.hostname.replace(/^www\./i, "").toLowerCase();
+      let id = "";
+      if (host === "youtu.be") {
+        id = u.pathname.replace(/^\/+/, "").split("/")[0];
+      } else if (
+        host === "youtube.com" ||
+        host === "m.youtube.com" ||
+        host === "music.youtube.com" ||
+        host === "youtube-nocookie.com"
+      ) {
+        if (u.pathname === "/watch") {
+          id = u.searchParams.get("v") || "";
+        } else {
+          const m = u.pathname.match(/^\/(?:embed|shorts|live|v)\/([a-zA-Z0-9_-]{11})/);
+          if (m) id = m[1];
+        }
+      }
+      if (!/^[a-zA-Z0-9_-]{11}$/.test(id)) return null;
+      let start = 0;
+      const tRaw = u.searchParams.get("t") || u.searchParams.get("start") || "";
+      if (tRaw) {
+        if (/^\d+$/.test(tRaw)) {
+          start = Number(tRaw);
+        } else {
+          const hm = tRaw.match(/(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/i);
+          if (hm) start = (Number(hm[1] || 0) * 3600) + (Number(hm[2] || 0) * 60) + Number(hm[3] || 0);
+        }
+      }
+      return { videoId: id, start };
+    }
+
     function stopBgm() {
       if (activeBgmStop) { activeBgmStop(); activeBgmStop = null; }
       if (activeAudioEl) { activeAudioEl.pause(); activeAudioEl = null; }
+      if (activeYtIframe) {
+        try {
+          activeYtIframe.contentWindow?.postMessage(JSON.stringify({ event: "command", func: "stopVideo", args: "" }), "*");
+        } catch {}
+        activeYtIframe.remove();
+        activeYtIframe = null;
+      }
+      const ytHost = document.getElementById("yt-bgm-host");
+      if (ytHost) ytHost.innerHTML = "";
     }
 
-    function applyBgm(spec) {
+    function applyBgm(spec, opts = {}) {
       const key = spec || "none";
-      if (key === state.activeBgmKey && (key === "none" || activeBgmStop || activeAudioEl)) return;
+      const enabled = opts.isPreview ? state.wpSoundEnabled : state.soundEnabled;
+      const mediaMap = opts.mediaMap || state.currentMedia;
+      if (key === state.activeBgmKey && (key === "none" || activeBgmStop || activeAudioEl || activeYtIframe)) return;
       state.activeBgmKey = key;
       stopBgm();
-      if (!state.soundEnabled || key === "none") return;
+      if (!enabled || key === "none") return;
 
-      const resolved = state.currentMedia[key] || key;
+      const resolved = (mediaMap && mediaMap[key]) ? mediaMap[key] : key;
+
+      // YouTube URL playback via hidden iframe embed
+      const yt = parseYouTubeUrl(resolved);
+      if (yt) {
+        const host = document.getElementById("yt-bgm-host");
+        if (host) {
+          host.innerHTML = "";
+          const params = new URLSearchParams({
+            autoplay: "1",
+            loop: "1",
+            playlist: yt.videoId,
+            controls: "0",
+            rel: "0",
+            playsinline: "1",
+            enablejsapi: "1"
+          });
+          if (yt.start > 0) params.set("start", String(yt.start));
+          if (location.protocol === "https:" || location.protocol === "http:") {
+            params.set("origin", location.origin);
+          }
+          const iframe = document.createElement("iframe");
+          iframe.src = `https://www.youtube.com/embed/${yt.videoId}?${params.toString()}`;
+          iframe.width = "240";
+          iframe.height = "135";
+          iframe.allow = "autoplay; encrypted-media; picture-in-picture";
+          iframe.referrerPolicy = "strict-origin-when-cross-origin";
+          iframe.setAttribute("frameborder", "0");
+          iframe.setAttribute("title", "BGM Player");
+          iframe.addEventListener("load", () => {
+            try {
+              iframe.contentWindow?.postMessage(JSON.stringify({ event: "command", func: "unMute", args: "" }), "*");
+              iframe.contentWindow?.postMessage(JSON.stringify({ event: "command", func: "setVolume", args: [55] }), "*");
+              iframe.contentWindow?.postMessage(JSON.stringify({ event: "command", func: "playVideo", args: "" }), "*");
+            } catch {}
+          });
+          host.appendChild(iframe);
+          activeYtIframe = iframe;
+        }
+        return;
+      }
+
       if (resolved.startsWith("http") || resolved.startsWith("data:audio")) {
         const audio = new Audio(resolved);
         audio.loop = true;
@@ -3441,7 +3537,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       }
       if (type === "BGM") {
         if (value === "none") return `<span class="writer-tag-pill">기록자 전용 · 🔇 배경음 정지</span>`;
-        const name = label || BGM_LABELS[value] || (value.startsWith("http") || value.startsWith("data:") || value.startsWith("m_") ? "첨부 오디오" : value);
+        const name = label || BGM_LABELS[value] || (parseYouTubeUrl(value) ? "유튜브 BGM" : (value.startsWith("http") || value.startsWith("data:") || value.startsWith("m_") ? "첨부 오디오" : value));
         return `<span class="writer-tag-pill">기록자 전용 · 🎵 ${escapeHtml(name)} 시작</span>`;
       }
       return "";
@@ -3813,12 +3909,13 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
           state.wpSceneTheme = nextScene;
           wpOverlay.setAttribute("data-scene-theme", nextScene);
         }
+        applyBgm(nextBgm, { isPreview: true, mediaMap: draftMedia });
       } else {
         if (state.activeSceneTheme !== nextScene) {
           state.activeSceneTheme = nextScene;
           applyReaderTheme(nextScene);
         }
-        applyBgm(nextBgm);
+        applyBgm(nextBgm, { isPreview: false, mediaMap: state.currentMedia });
       }
     }
 
@@ -4910,18 +5007,229 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       if (noticeTa) noticeTa.value = SITE_NOTICE || DEFAULT_NOTICE;
       const draft = localStorage.getItem(KEYS.DRAFT) || "";
       if (!writerTa.value && draft) writerTa.value = draft;
+      resetWriterHistory();
       updateWriterCount();
       writerModal.classList.add("is-open");
     }
 
-    function insertAtCursor(str) {
-      const start = writerTa.selectionStart ?? writerTa.value.length;
-      const end = writerTa.selectionEnd ?? writerTa.value.length;
-      writerTa.value = writerTa.value.slice(0, start) + str + writerTa.value.slice(end);
-      writerTa.focus();
-      const pos = start + str.length;
-      writerTa.setSelectionRange(pos, pos);
+    /* ==================== WRITER UNDO/REDO & SCROLL-LOCKED EDITOR ==================== */
+    const writerHistory = {
+      stack: [],
+      index: -1,
+      max: 160,
+      timer: null,
+      suppressInput: false
+    };
+
+    const writerCaret = {
+      start: 0,
+      end: 0,
+      scrollTop: 0,
+      hasPos: false
+    };
+
+    function captureWriterCaret() {
+      if (!writerTa) return;
+      writerCaret.start = writerTa.selectionStart ?? writerTa.value.length;
+      writerCaret.end = writerTa.selectionEnd ?? writerTa.value.length;
+      writerCaret.scrollTop = writerTa.scrollTop;
+      writerCaret.hasPos = true;
+    }
+
+    ["keyup", "mouseup", "click", "select", "scroll", "blur"].forEach((ev) => {
+      writerTa.addEventListener(ev, captureWriterCaret);
+    });
+
+    function pushWriterSnapshot(force = false) {
+      if (writerHistory.timer && force) {
+        clearTimeout(writerHistory.timer);
+        writerHistory.timer = null;
+      }
+      const snap = {
+        value: writerTa.value,
+        start: writerTa.selectionStart ?? writerTa.value.length,
+        end: writerTa.selectionEnd ?? writerTa.value.length,
+        scrollTop: writerTa.scrollTop
+      };
+      const cur = writerHistory.stack[writerHistory.index];
+      if (cur && cur.value === snap.value) {
+        cur.start = snap.start;
+        cur.end = snap.end;
+        cur.scrollTop = snap.scrollTop;
+        return;
+      }
+      writerHistory.stack = writerHistory.stack.slice(0, writerHistory.index + 1);
+      writerHistory.stack.push(snap);
+      if (writerHistory.stack.length > writerHistory.max) {
+        writerHistory.stack.shift();
+      }
+      writerHistory.index = writerHistory.stack.length - 1;
+    }
+
+    function resetWriterHistory() {
+      if (writerHistory.timer) {
+        clearTimeout(writerHistory.timer);
+        writerHistory.timer = null;
+      }
+      writerHistory.stack = [{
+        value: writerTa.value,
+        start: writerTa.selectionStart ?? 0,
+        end: writerTa.selectionEnd ?? 0,
+        scrollTop: writerTa.scrollTop
+      }];
+      writerHistory.index = 0;
+      captureWriterCaret();
+    }
+
+    function restoreWriterSnapshot(snap) {
+      if (!snap) return;
+      const modalBody = writerModal.querySelector(".modal-body");
+      const savedModalScroll = modalBody ? modalBody.scrollTop : 0;
+      const targetTaScroll = typeof snap.scrollTop === "number" ? snap.scrollTop : writerTa.scrollTop;
+
+      writerHistory.suppressInput = true;
+      writerTa.value = snap.value;
+      writerHistory.suppressInput = false;
+
+      const s = Math.max(0, Math.min(snap.start ?? snap.value.length, snap.value.length));
+      const e = Math.max(s, Math.min(snap.end ?? s, snap.value.length));
+      try { writerTa.focus({ preventScroll: true }); } catch { writerTa.focus(); }
+      try { writerTa.setSelectionRange(s, e); } catch {}
+
+      const restoreScroll = () => {
+        writerTa.scrollTop = targetTaScroll;
+        if (modalBody) modalBody.scrollTop = savedModalScroll;
+      };
+      restoreScroll();
+      requestAnimationFrame(restoreScroll);
+      setTimeout(restoreScroll, 0);
+
+      writerCaret.start = s;
+      writerCaret.end = e;
+      writerCaret.scrollTop = targetTaScroll;
+      writerCaret.hasPos = true;
       updateWriterCount();
+    }
+
+    function undoWriter() {
+      if (writerHistory.timer) {
+        clearTimeout(writerHistory.timer);
+        writerHistory.timer = null;
+      }
+      const cur = writerHistory.stack[writerHistory.index];
+      if (!cur || cur.value !== writerTa.value) {
+        pushWriterSnapshot(true);
+      }
+      if (writerHistory.index > 0) {
+        writerHistory.index -= 1;
+        restoreWriterSnapshot(writerHistory.stack[writerHistory.index]);
+      }
+    }
+
+    function redoWriter() {
+      if (writerHistory.timer) {
+        clearTimeout(writerHistory.timer);
+        writerHistory.timer = null;
+      }
+      if (writerHistory.index < writerHistory.stack.length - 1) {
+        writerHistory.index += 1;
+        restoreWriterSnapshot(writerHistory.stack[writerHistory.index]);
+      }
+    }
+
+    writerTa.addEventListener("input", (e) => {
+      captureWriterCaret();
+      if (writerHistory.suppressInput) return;
+      const it = e?.inputType || "";
+      const immediate =
+        it === "insertFromPaste" ||
+        it === "deleteByCut" ||
+        it === "insertLineBreak" ||
+        it === "insertParagraph" ||
+        (e?.data && /\s/.test(e.data));
+      if (immediate) {
+        pushWriterSnapshot(true);
+      } else {
+        if (writerHistory.timer) clearTimeout(writerHistory.timer);
+        writerHistory.timer = setTimeout(() => {
+          writerHistory.timer = null;
+          pushWriterSnapshot(true);
+        }, 420);
+      }
+    });
+
+    writerTa.addEventListener("keydown", (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const key = (e.key || "").toLowerCase();
+      const isZ = e.code === "KeyZ" || key === "z";
+      const isY = e.code === "KeyY" || key === "y";
+      if (isZ && !e.shiftKey) {
+        e.preventDefault();
+        undoWriter();
+      } else if (isY || (isZ && e.shiftKey)) {
+        e.preventDefault();
+        redoWriter();
+      }
+    });
+
+    function getWriterSelectionBounds() {
+      if (document.activeElement === writerTa) {
+        return {
+          start: writerTa.selectionStart ?? writerTa.value.length,
+          end: writerTa.selectionEnd ?? writerTa.value.length
+        };
+      }
+      if (writerCaret.hasPos) {
+        const len = writerTa.value.length;
+        const s = Math.max(0, Math.min(writerCaret.start, len));
+        const e = Math.max(s, Math.min(writerCaret.end, len));
+        return { start: s, end: e };
+      }
+      const len = writerTa.value.length;
+      return { start: writerTa.selectionStart ?? len, end: writerTa.selectionEnd ?? len };
+    }
+
+    function applyWriterEdit(nextValue, selStart, selEnd) {
+      const modalBody = writerModal.querySelector(".modal-body");
+      const savedTaScroll = writerCaret.hasPos ? writerCaret.scrollTop : writerTa.scrollTop;
+      const savedModalScroll = modalBody ? modalBody.scrollTop : 0;
+      const savedWinScroll = window.scrollY;
+
+      pushWriterSnapshot(true);
+
+      writerHistory.suppressInput = true;
+      writerTa.value = nextValue;
+      writerHistory.suppressInput = false;
+
+      const s = Math.max(0, Math.min(selStart, nextValue.length));
+      const e = Math.max(s, Math.min(selEnd, nextValue.length));
+
+      try { writerTa.focus({ preventScroll: true }); } catch { writerTa.focus(); }
+      try { writerTa.setSelectionRange(s, e); } catch {}
+
+      const restoreScroll = () => {
+        writerTa.scrollTop = savedTaScroll;
+        if (modalBody) modalBody.scrollTop = savedModalScroll;
+        if (window.scrollY !== savedWinScroll) window.scrollTo(window.scrollX, savedWinScroll);
+      };
+      restoreScroll();
+      requestAnimationFrame(restoreScroll);
+      setTimeout(restoreScroll, 0);
+
+      writerCaret.start = s;
+      writerCaret.end = e;
+      writerCaret.scrollTop = savedTaScroll;
+      writerCaret.hasPos = true;
+
+      pushWriterSnapshot(true);
+      updateWriterCount();
+    }
+
+    function insertAtCursor(str) {
+      const { start, end } = getWriterSelectionBounds();
+      const nextVal = writerTa.value.slice(0, start) + str + writerTa.value.slice(end);
+      const pos = start + str.length;
+      applyWriterEdit(nextVal, pos, pos);
     }
 
     function renderWriterPreview() {
@@ -4949,14 +5257,44 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       evaluateScrollTriggers(wpScroll, wpContent, true);
     }
 
+    const wpSoundBtn = document.getElementById("wp-sound-btn");
+    wpSoundBtn?.addEventListener("click", () => {
+      state.wpSoundEnabled = !state.wpSoundEnabled;
+      wpSoundBtn.textContent = state.wpSoundEnabled ? "🔊" : "🔇";
+      wpSoundBtn.classList.toggle("is-active", state.wpSoundEnabled);
+      if (state.wpSoundEnabled) {
+        const prev = state.activeBgmKey;
+        state.activeBgmKey = "";
+        evaluateScrollTriggers(wpScroll, wpContent, true);
+        if (state.activeBgmKey === "none" && prev && prev !== "none") {
+          applyBgm(prev, { isPreview: true, mediaMap: draftMedia });
+        }
+      } else {
+        stopBgm();
+      }
+    });
+
     document.getElementById("writer-preview-btn").addEventListener("click", () => {
       state.wpSceneTheme = "default";
+      state.wpSoundEnabled = false;
+      state.activeBgmKey = "none";
+      stopBgm();
       wpOverlay.setAttribute("data-scene-theme", "default");
+      const hasWpBgm = /\[\[BGM:[^\]]+\]\]/.test(writerTa.value || "");
+      if (wpSoundBtn) {
+        wpSoundBtn.style.display = hasWpBgm ? "inline-flex" : "none";
+        wpSoundBtn.textContent = "🔇";
+        wpSoundBtn.classList.remove("is-active");
+      }
       renderWriterPreview();
       wpOverlay.classList.add("is-open");
       wpScroll.scrollTop = 0;
     });
-    document.getElementById("wp-close-btn").addEventListener("click", () => wpOverlay.classList.remove("is-open"));
+    document.getElementById("wp-close-btn").addEventListener("click", () => {
+      state.wpSoundEnabled = false;
+      stopBgm();
+      wpOverlay.classList.remove("is-open");
+    });
     document.getElementById("wp-toggle-tags-btn").addEventListener("click", () => {
       state.writerPreviewShowTags = !state.writerPreviewShowTags;
       renderWriterPreview();
@@ -5014,42 +5352,37 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
     document.querySelectorAll("[data-align-wrap]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const dir = btn.dataset.alignWrap;
-        const start = writerTa.selectionStart ?? writerTa.value.length;
-        const end = writerTa.selectionEnd ?? writerTa.value.length;
+        const { start, end } = getWriterSelectionBounds();
         const before = writerTa.value.slice(0, start);
         const after = writerTa.value.slice(end);
         const selected = writerTa.value.slice(start, end);
         const inner = selected.trim() || "정렬할 문장";
         const padBefore = !before || before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n";
         const padAfter = !after || after.startsWith("\n\n") ? "" : after.startsWith("\n") ? "\n" : "\n\n";
-        const wrapped = `${padBefore}[[ALIGN:${dir}]]${inner}[[/ALIGN]]${padAfter}`;
-        writerTa.value = before + wrapped + after;
-        writerTa.focus();
+        const openTag = `[[ALIGN:${dir}]]\n`;
+        const wrapped = `${padBefore}${openTag}${inner}\n[[/ALIGN]]${padAfter}`;
+        const nextVal = before + wrapped + after;
+        document.getElementById("pop-align")?.classList.remove("is-open");
         if (!selected.trim()) {
-          const selStart = start + padBefore.length + (`[[ALIGN:${dir}]]`).length;
-          writerTa.setSelectionRange(selStart, selStart + inner.length);
+          const selStart = start + padBefore.length + openTag.length;
+          applyWriterEdit(nextVal, selStart, selStart + inner.length);
         } else {
           const pos = start + wrapped.length;
-          writerTa.setSelectionRange(pos, pos);
+          applyWriterEdit(nextVal, pos, pos);
         }
-        updateWriterCount();
-        document.getElementById("pop-align")?.classList.remove("is-open");
       });
     });
     function wrapWriterSelection(prefix, suffix, placeholder) {
-      const start = writerTa.selectionStart ?? writerTa.value.length;
-      const end = writerTa.selectionEnd ?? writerTa.value.length;
+      const { start, end } = getWriterSelectionBounds();
       const selected = writerTa.value.slice(start, end);
       const inner = selected || placeholder;
       const wrapped = `${prefix}${inner}${suffix}`;
-      writerTa.value = writerTa.value.slice(0, start) + wrapped + writerTa.value.slice(end);
-      writerTa.focus();
+      const nextVal = writerTa.value.slice(0, start) + wrapped + writerTa.value.slice(end);
       if (!selected) {
-        writerTa.setSelectionRange(start + prefix.length, start + prefix.length + inner.length);
+        applyWriterEdit(nextVal, start + prefix.length, start + prefix.length + inner.length);
       } else {
-        writerTa.setSelectionRange(start + wrapped.length, start + wrapped.length);
+        applyWriterEdit(nextVal, start + wrapped.length, start + wrapped.length);
       }
-      updateWriterCount();
     }
 
     document.querySelectorAll("[data-fmt]").forEach((btn) => {
@@ -5104,7 +5437,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       const ta = document.getElementById("writer-notice-ta");
       SITE_NOTICE = (ta ? ta.value.trim() : "") || DEFAULT_NOTICE;
       writeLS(KEYS.NOTICE, SITE_NOTICE);
-      flashWriterStatus("열람 안내(공지)가 저장되었습니다. [사이트에 바로 공개]로 반영하세요.");
+      flashWriterStatus("조사 안내(공지)가 저장되었습니다. [사이트에 바로 공개]로 반영하세요.");
     });
     document.getElementById("writer-notice-reset-btn")?.addEventListener("click", () => {
       const ta = document.getElementById("writer-notice-ta");
@@ -5117,9 +5450,10 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
     document.getElementById("bgm-url-insert-btn").addEventListener("click", () => {
       const url = document.getElementById("bgm-url-in").value.trim();
       if (!url) return;
-      insertAtCursor(`\n\n[[BGM:${url}|음원]]\n\n`);
+      const label = parseYouTubeUrl(url) ? "유튜브 BGM" : "음원";
       document.getElementById("bgm-url-in").value = "";
       document.getElementById("pop-bgm").classList.remove("is-open");
+      insertAtCursor(`\n\n[[BGM:${url}|${label}]]\n\n`);
     });
     document.getElementById("bgm-file-in").addEventListener("change", (e) => {
       const file = e.target.files?.[0];
@@ -5224,6 +5558,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       document.getElementById("writer-publish-btn").textContent = "출고(공개)하기";
       document.getElementById("writer-draft-pub-btn").textContent = "퇴고(비공개)";
       document.getElementById("writer-preview-pub-btn").textContent = "🔒 미리보기로 출고";
+      resetWriterHistory();
       updateWriterCount();
     }
     document.getElementById("writer-new-btn").addEventListener("click", resetWriterForm);
@@ -5577,6 +5912,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         document.getElementById("writer-publish-btn").textContent = "일반 공개 저장";
         document.getElementById("writer-draft-pub-btn").textContent = "퇴고로 저장";
         document.getElementById("writer-preview-pub-btn").textContent = "🔒 미리보기 저장";
+        resetWriterHistory();
         updateWriterCount();
       }));
       box.querySelectorAll("[data-we-del]").forEach((btn) => btn.addEventListener("click", async () => {
@@ -5739,8 +6075,9 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       document.getElementById("writer-publish-btn").textContent = pvBtn ? "일반 공개 저장" : "수정(공개) 저장";
       document.getElementById("writer-draft-pub-btn").textContent = "퇴고로 저장";
       if (pvBtn) pvBtn.textContent = "🔒 미리보기 저장";
+      resetWriterHistory();
       updateWriterCount();
-      writerTa.focus();
+      writerTa.focus({ preventScroll: true });
       flashWriterStatus(`[${target.epLabel}] 편집창에 불러왔습니다.`);
     }
 
@@ -6524,6 +6861,45 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       return vols;
     }
 
+    function splitElementIntoLines(rootEl) {
+      const lines = [[]];
+      const walk = (node, wrappers) => {
+        if (node.nodeType === 3) {
+          const parts = (node.nodeValue || "").split("\n");
+          parts.forEach((seg, idx) => {
+            if (idx > 0) lines.push([]);
+            if (!seg.length) return;
+            let leaf = document.createTextNode(seg);
+            for (let w = wrappers.length - 1; w >= 0; w--) {
+              const clone = wrappers[w].cloneNode(false);
+              clone.appendChild(leaf);
+              leaf = clone;
+            }
+            lines[lines.length - 1].push(leaf);
+          });
+        } else if (node.nodeType === 1) {
+          if (node.tagName === "BR") {
+            lines.push([]);
+            return;
+          }
+          if (!(node.textContent || "").includes("\n")) {
+            let leaf = node.cloneNode(true);
+            for (let w = wrappers.length - 1; w >= 0; w--) {
+              const clone = wrappers[w].cloneNode(false);
+              clone.appendChild(leaf);
+              leaf = clone;
+            }
+            lines[lines.length - 1].push(leaf);
+            return;
+          }
+          const nextWrappers = wrappers.concat(node);
+          Array.from(node.childNodes).forEach((child) => walk(child, nextWrappers));
+        }
+      };
+      Array.from(rootEl.childNodes).forEach((child) => walk(child, []));
+      return lines;
+    }
+
     function renderPdfEpisodeBodyWithMultiHighlights(ep, epHighlights, registry) {
       const temp = document.createElement("div");
       if (!(ep.text || "").trim()) {
@@ -6543,53 +6919,110 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         btn.replaceWith(span);
       });
 
-      // Group highlights by paragraph so annotations sit right between paragraphs like analog exchange reading
-      const byPara = new Map();
-      epHighlights.forEach((hl) => {
-        if (!hl || !hl.text) return;
-        const k = String(hl.pidx);
-        if (!byPara.has(k)) byPara.set(k, []);
-        byPara.get(k).push(hl);
+      const paraList = Array.from(temp.querySelectorAll(".reader-para"));
+      const paraMeta = paraList.map((para) => {
+        const info = collectParagraphTextRuns(para);
+        return {
+          para,
+          pidxKey: String(para.dataset.pidx),
+          pidxNum: Number(para.dataset.pidx) || 0,
+          fullText: info.fullText,
+          items: []
+        };
       });
+      const paraByKey = new Map(paraMeta.map((m) => [m.pidxKey, m]));
 
       const orphanNotes = [];
       let noteCounter = 0;
 
-      const paraList = Array.from(temp.querySelectorAll(".reader-para"));
-      const matchedPidx = new Set();
+      // Match EVERY highlight to its actual paragraph (relocating if pidx shifted after editing)
+      epHighlights.forEach((hl) => {
+        if (!hl || !hl.text) return;
+        const targetText = String(hl.text);
+        let chosen = paraByKey.get(String(hl.pidx));
+        if (!chosen || chosen.fullText.indexOf(targetText) === -1) {
+          const wantedNum = Number(hl.pidx);
+          let best = null;
+          let bestDist = Infinity;
+          paraMeta.forEach((m) => {
+            if (m.fullText.indexOf(targetText) !== -1) {
+              const dist = Number.isFinite(wantedNum) ? Math.abs(m.pidxNum - wantedNum) : m.pidxNum;
+              if (dist < bestDist) {
+                bestDist = dist;
+                best = m;
+              }
+            }
+          });
+          if (best) chosen = best;
+        }
 
-      paraList.forEach((para) => {
-        const pidxKey = String(para.dataset.pidx);
-        const rawList = byPara.get(pidxKey);
-        if (!rawList || !rawList.length) return;
-        matchedPidx.add(pidxKey);
-
-        const { fullText } = collectParagraphTextRuns(para);
-        const usedLegacy = new Set();
-        const items = rawList.map((hl) => {
+        if (chosen) {
+          chosen.items.push(hl);
+        } else if ((hl.memo || "").trim()) {
           const rInfo = registry[String(hl.voterId || "local")] || { color: hl.readerColor || hl.color || "#eab308", label: hl.author || "열람자" };
           const col = /^#[0-9a-fA-F]{6}$/.test(hl.readerColor || hl.color || "") ? (hl.readerColor || hl.color) : rInfo.color;
           const name = (hl.author && hl.author !== "익명") ? hl.author : rInfo.label;
-          const start = resolveHighlightOffset(fullText, hl, usedLegacy);
+          noteCounter += 1;
+          orphanNotes.push(`
+            <div class="pdf-inline-note" style="border-left-color:${escapeHtml(col)};background:${hexToRgba(col, 0.08)};">
+              <div class="pdf-in-head">
+                <span class="pdf-in-badge" style="background:${escapeHtml(col)};">${noteCounter}</span>
+                <strong class="pdf-in-author" style="color:${escapeHtml(col)};">${escapeHtml(name)}</strong>
+                <span class="pdf-in-quote" style="background:${hexToRgba(col, 0.20)};">“${escapeHtml(hl.text)}”</span>
+              </div>
+              <div class="pdf-in-memo">${escapeHtml(hl.memo.trim())}</div>
+            </div>
+          `);
+        }
+      });
+
+      const buildNoteCardHtml = (num, col, name, hl) => {
+        const quoteText = hl.text.length > 42 ? `${hl.text.slice(0, 42)}…` : hl.text;
+        return `
+          <div class="pdf-inline-note" style="border-left-color:${escapeHtml(col)};background:${hexToRgba(col, 0.08)};">
+            <div class="pdf-in-head">
+              <span class="pdf-in-badge" style="background:${escapeHtml(col)};">${num}</span>
+              <strong class="pdf-in-author" style="color:${escapeHtml(col)};">${escapeHtml(name)}</strong>
+              <span class="pdf-in-quote" style="background:${hexToRgba(col, 0.20)};">“${escapeHtml(quoteText)}”</span>
+            </div>
+            <div class="pdf-in-memo">${escapeHtml(hl.memo.trim())}</div>
+          </div>
+        `;
+      };
+
+      paraMeta.forEach((meta) => {
+        if (!meta.items.length) return;
+        const para = meta.para;
+        const usedLegacy = new Set();
+        const resolved = meta.items.map((hl) => {
+          const rInfo = registry[String(hl.voterId || "local")] || { color: hl.readerColor || hl.color || "#eab308", label: hl.author || "열람자" };
+          const col = /^#[0-9a-fA-F]{6}$/.test(hl.readerColor || hl.color || "") ? (hl.readerColor || hl.color) : rInfo.color;
+          const name = (hl.author && hl.author !== "익명") ? hl.author : rInfo.label;
+          const start = resolveHighlightOffset(meta.fullText, hl, usedLegacy);
           return { hl, col, name, start };
         });
 
-        items.sort((a, b) => {
+        resolved.sort((a, b) => {
           const sa = a.start >= 0 ? a.start : 999999;
           const sb = b.start >= 0 ? b.start : 999999;
           return sa - sb;
         });
 
-        const paraMemoCards = [];
+        const noteByKey = new Map();
+        const unanchoredNotes = [];
 
-        items.forEach(({ hl, col, name, start }) => {
+        resolved.forEach(({ hl, col, name, start }) => {
           const hasMemo = Boolean((hl.memo || "").trim());
           let myNoteNum = null;
+          let noteKey = "";
           if (hasMemo) {
             noteCounter += 1;
             myNoteNum = noteCounter;
+            noteKey = `n_${myNoteNum}`;
+            noteByKey.set(noteKey, buildNoteCardHtml(myNoteNum, col, name, hl));
           }
 
+          let placedAnchor = false;
           if (start !== -1) {
             const end = start + hl.text.length;
             const lastMark = wrapParagraphRange(para, start, end, () => {
@@ -6606,53 +7039,87 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
               sup.className = hasMemo ? "pdf-hl-num" : "pdf-hl-num pdf-hl-only";
               sup.textContent = hasMemo ? `[${myNoteNum}]` : `·${name}`;
               sup.style.color = col;
+              if (hasMemo) sup.dataset.pdfNoteKey = noteKey;
               lastMark.after(sup);
+              placedAnchor = true;
             }
           }
 
-          if (hasMemo) {
-            const quoteText = hl.text.length > 42 ? `${hl.text.slice(0, 42)}…` : hl.text;
-            paraMemoCards.push(`
-              <div class="pdf-inline-note" style="border-left-color:${escapeHtml(col)};background:${hexToRgba(col, 0.08)};">
-                <div class="pdf-in-head">
-                  <span class="pdf-in-badge" style="background:${escapeHtml(col)};">${myNoteNum}</span>
-                  <strong class="pdf-in-author" style="color:${escapeHtml(col)};">${escapeHtml(name)}</strong>
-                  <span class="pdf-in-quote" style="background:${hexToRgba(col, 0.20)};">“${escapeHtml(quoteText)}”</span>
-                </div>
-                <div class="pdf-in-memo">${escapeHtml(hl.memo.trim())}</div>
-              </div>
-            `);
+          if (hasMemo && !placedAnchor) {
+            unanchoredNotes.push(noteByKey.get(noteKey));
+            noteByKey.delete(noteKey);
           }
         });
 
-        if (paraMemoCards.length) {
+        if (!noteByKey.size && !unanchoredNotes.length) return;
+
+        // If this is a plain <p> containing single-newline line breaks (\n), split right after each annotated line
+        const isPlainP = para.tagName === "P" && (para.textContent || "").includes("\n");
+        if (isPlainP && noteByKey.size) {
+          const lines = splitElementIntoLines(para);
+          if (lines.length > 1) {
+            const frag = document.createDocumentFragment();
+            let pendingLineNodes = [];
+
+            const flushChunk = (hasFollowingNote) => {
+              if (!pendingLineNodes.length) return;
+              const pClone = document.createElement("p");
+              pClone.className = hasFollowingNote ? "reader-para pdf-line-chunk" : "reader-para";
+              if (para.style.textAlign) pClone.style.textAlign = para.style.textAlign;
+              pendingLineNodes.forEach((lineNodes, idx) => {
+                if (idx > 0) pClone.appendChild(document.createTextNode("\n"));
+                lineNodes.forEach((n) => pClone.appendChild(n));
+              });
+              frag.appendChild(pClone);
+              pendingLineNodes = [];
+            };
+
+            lines.forEach((lineNodes) => {
+              pendingLineNodes.push(lineNodes);
+              const lineKeys = [];
+              lineNodes.forEach((n) => {
+                if (n.nodeType !== 1) return;
+                if (n.dataset && n.dataset.pdfNoteKey) lineKeys.push(n.dataset.pdfNoteKey);
+                n.querySelectorAll?.("[data-pdf-note-key]").forEach((el) => {
+                  if (el.dataset.pdfNoteKey) lineKeys.push(el.dataset.pdfNoteKey);
+                });
+              });
+              if (lineKeys.length) {
+                flushChunk(true);
+                const aside = document.createElement("aside");
+                aside.className = "pdf-inline-notes";
+                aside.innerHTML = lineKeys.map((k) => {
+                  const htmlCard = noteByKey.get(k) || "";
+                  noteByKey.delete(k);
+                  return htmlCard;
+                }).join("");
+                frag.appendChild(aside);
+              }
+            });
+
+            flushChunk(false);
+
+            const remaining = [...noteByKey.values(), ...unanchoredNotes];
+            if (remaining.length) {
+              const aside = document.createElement("aside");
+              aside.className = "pdf-inline-notes";
+              aside.innerHTML = remaining.join("");
+              frag.appendChild(aside);
+            }
+
+            para.replaceWith(frag);
+            return;
+          }
+        }
+
+        // Standard single-line paragraph or directive/archive box: insert right after the block
+        const allCards = [...noteByKey.values(), ...unanchoredNotes];
+        if (allCards.length) {
           const aside = document.createElement("aside");
           aside.className = "pdf-inline-notes";
-          aside.innerHTML = paraMemoCards.join("");
+          aside.innerHTML = allCards.join("");
           para.insertAdjacentElement("afterend", aside);
         }
-      });
-
-      // Keep any highlight whose paragraph no longer exists due to later edits
-      byPara.forEach((rawList, pidxKey) => {
-        if (matchedPidx.has(pidxKey)) return;
-        rawList.forEach((hl) => {
-          if (!(hl.memo || "").trim()) return;
-          const rInfo = registry[String(hl.voterId || "local")] || { color: hl.readerColor || hl.color || "#eab308", label: hl.author || "열람자" };
-          const col = /^#[0-9a-fA-F]{6}$/.test(hl.readerColor || hl.color || "") ? (hl.readerColor || hl.color) : rInfo.color;
-          const name = (hl.author && hl.author !== "익명") ? hl.author : rInfo.label;
-          noteCounter += 1;
-          orphanNotes.push(`
-            <div class="pdf-inline-note" style="border-left-color:${escapeHtml(col)};background:${hexToRgba(col, 0.08)};">
-              <div class="pdf-in-head">
-                <span class="pdf-in-badge" style="background:${escapeHtml(col)};">${noteCounter}</span>
-                <strong class="pdf-in-author" style="color:${escapeHtml(col)};">${escapeHtml(name)}</strong>
-                <span class="pdf-in-quote" style="background:${hexToRgba(col, 0.20)};">“${escapeHtml(hl.text)}”</span>
-              </div>
-              <div class="pdf-in-memo">${escapeHtml(hl.memo.trim())}</div>
-            </div>
-          `);
-        });
       });
 
       let extraHtml = "";
@@ -6826,6 +7293,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
   .pdf-ch-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .pdf-ch-date { font-family: "Noto Sans KR", sans-serif; font-size: 8.5pt; color: #666; }
   .pdf-prose .reader-para { margin: 0 0 1.05em; white-space: pre-wrap; text-indent: 0; }
+  .pdf-prose .reader-para.pdf-line-chunk { margin-bottom: 0.45em; }
   .pdf-prose .reader-figure { margin: 14px auto; text-align: center; break-inside: avoid; }
   .pdf-prose .reader-figure img { max-width: 100%; max-height: 45vh; border-radius: 6px; }
   .pdf-prose .reader-figure figcaption { font-family: "Noto Sans KR", sans-serif; font-size: 8.5pt; color: #666; margin-top: 4px; }

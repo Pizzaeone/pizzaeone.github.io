@@ -392,6 +392,28 @@
       font-weight: 600;
       font-size: 11.5px;
     }
+    .ep-row.is-preview-locked {
+      border-style: dashed;
+      border-color: rgba(245, 158, 11, 0.38);
+      opacity: 0.88;
+    }
+    .ep-pv-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-right: 8px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      white-space: nowrap;
+    }
+    .ep-pv-badge.is-unlocked {
+      background: rgba(74, 222, 128, 0.14);
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.4);
+    }
 
     /* Mobile Horizontal 3D Filing Folder Stack */
     @media (max-width: 760px) {
@@ -1392,6 +1414,23 @@
     </div>
   </div>
 
+  <!-- Preview Auth Modal -->
+  <div id="preview-auth-modal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:380px;">
+      <div class="modal-head">
+        <strong>선공개 열람 인가</strong>
+        <button type="button" id="pv-close-btn" class="chip-btn">닫기</button>
+      </div>
+      <div class="modal-body">
+        <div id="pv-modal-title" style="font-size:14px;font-weight:700;"></div>
+        <p id="pv-modal-desc" style="font-size:12.5px;color:var(--muted);line-height:1.55;"></p>
+        <input id="pv-code-input" type="text" class="field" placeholder="이 회차의 인가 코드를 입력하세요" autocomplete="off" />
+        <div id="pv-err" style="font-size:12px;color:#fca5a5;min-height:16px;"></div>
+        <button type="button" id="pv-submit-btn" class="chip-btn is-active">열람하기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- PIN Modal -->
   <div id="pin-modal" class="modal-backdrop">
     <div class="modal-card" style="max-width:340px;">
@@ -1501,6 +1540,24 @@
 
             <textarea id="writer-ta" class="field" rows="10" placeholder="본문을 입력하세요..."></textarea>
             <input id="writer-note-input" class="field" placeholder="기록자 추기 (선택)" />
+            <details id="writer-preview-acc" class="writer-acc">
+              <summary><span>🔒 미리보기(선공개) 출고 설정 · 회차별 인가 코드</span></summary>
+              <div class="writer-acc-body">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <label style="font-size:12px;color:var(--muted);white-space:nowrap;">공개 예정 일시</label>
+                  <input id="writer-release-at" type="datetime-local" class="field" style="flex:1;min-width:180px;" />
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <input id="writer-preview-code" type="text" class="field" placeholder="이 회차 전용 인가 코드 (예: KWH-4F8A-2C9D)" autocomplete="off" style="flex:1;min-width:170px;" />
+                  <button type="button" id="writer-gen-code-btn" class="chip-btn">🎲 생성</button>
+                  <button type="button" id="writer-copy-code-btn" class="chip-btn">복사</button>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="writer-note-hint">※ 대소문자 구분 · 8자 이상 권장. 배포 시 본문·추기·첨부파일이 암호화되며 코드는 `data.js`에 포함되지 않습니다.</span>
+                  <button type="button" id="writer-preview-pub-btn" class="chip-btn" style="border-color:rgba(245,158,11,0.55);color:#fbbf24;font-weight:700;">🔒 미리보기로 출고</button>
+                </div>
+              </div>
+            </details>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
               <span id="writer-count" style="font-size:12px;color:var(--muted);">공백 포함 0자 · 제외 0자</span>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1761,6 +1818,168 @@
     let CLOUD_RATING_STATS = {};
     let CLOUD_TYPOS = null;
     let isWriterAuthed = false;
+    /* ==================== PREVIEW ENCRYPTION & AUTH HELPERS ==================== */
+    const PREVIEW_CODES_KEY = "kwh_preview_codes";
+    const UNLOCKED_PREVIEWS = {};
+    let pendingPreviewEpId = null;
+    let pendingPreviewOpts = {};
+
+    function bytesToB64(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    async function derivePreviewKey(code, salt) {
+      if (!window.crypto?.subtle) throw new Error("HTTPS 환경에서만 암호화 미리보기를 사용할 수 있습니다.");
+      const baseKey = await crypto.subtle.importKey(
+        "raw",
+        new TextEncoder().encode(String(code || "").trim()),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptPreviewPayload(code, payloadObj) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await derivePreviewKey(code, salt);
+      const encoded = new TextEncoder().encode(JSON.stringify(payloadObj));
+      const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
+      return { v: 1, salt: bytesToB64(salt), iv: bytesToB64(iv), data: bytesToB64(new Uint8Array(cipher)) };
+    }
+
+    async function decryptPreviewPayload(code, encObj) {
+      const key = await derivePreviewKey(code, b64ToBytes(encObj.salt));
+      const plain = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64ToBytes(encObj.iv) },
+        key,
+        b64ToBytes(encObj.data)
+      );
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    function formatReleaseDate(isoLocal) {
+      if (!isoLocal) return "";
+      const d = new Date(isoLocal);
+      if (Number.isNaN(d.getTime())) return isoLocal;
+      const p = (n) => String(n).padStart(2, "0");
+      return `${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function isReleasePassed(isoLocal) {
+      if (!isoLocal) return false;
+      const d = new Date(isoLocal);
+      return !Number.isNaN(d.getTime()) && Date.now() >= d.getTime();
+    }
+
+    function hasLocalPlainPreview(ep) {
+      return Boolean(ep && (ep.text || "").length > 0 && !ep.previewEnc);
+    }
+
+    function isPreviewUnlocked(ep) {
+      if (!ep || !ep.isPreview) return true;
+      if (isWriterAuthed && hasLocalPlainPreview(ep)) return true;
+      return Boolean(UNLOCKED_PREVIEWS[ep.id]);
+    }
+
+    function generatePreviewCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 헷갈리는 I, O, 0, 1 제외
+      const rand = new Uint8Array(8);
+      crypto.getRandomValues(rand);
+      const seg = (s, n) => Array.from(rand.slice(s, s + n), (b) => chars[b % chars.length]).join("");
+      return `KWH-${seg(0, 4)}-${seg(4, 4)}`;
+    }
+
+    function openPreviewModal(ep, opts = {}) {
+      pendingPreviewEpId = ep.id;
+      pendingPreviewOpts = opts;
+      document.getElementById("pv-modal-title").textContent = `${ep.epLabel} ·${ep.title}`;
+      const desc = document.getElementById("pv-modal-desc");
+      if (ep.releaseAt) {
+        const fmt = formatReleaseDate(ep.releaseAt);
+        desc.textContent = isReleasePassed(ep.releaseAt)
+          ? `공개 예정 시각(${fmt})이 지났습니다. 일반 공개 전환 전에는 인가 코드로 열람할 수 있습니다.` : `공개 예정: ${fmt} — 선공개 열람을 위해 이 회차 전용 인가 코드를 입력하세요.`;
+      } else {
+        desc.textContent = "열람 제한 파일입니다. 이 회차 전용 인가 코드를 입력하세요.";
+      }
+      const inp = document.getElementById("pv-code-input");
+      inp.value = "";
+      document.getElementById("pv-err").textContent = "";
+      document.getElementById("preview-auth-modal").classList.add("is-open");
+      setTimeout(() => inp.focus(), 30);
+    }
+
+    async function unlockPreviewWithCode(ep, code) {
+      const trimmed = String(code || "").trim();
+      if (!trimmed) throw new Error("인가 코드를 입력해 주세요.");
+      if (ep.previewEnc) {
+        const payload = await decryptPreviewPayload(trimmed, ep.previewEnc);
+        UNLOCKED_PREVIEWS[ep.id] = {
+          text: payload.text || "",
+          authorNote: payload.authorNote || "",
+          media: payload.media || {}
+        };
+      } else if (ep.previewCode) {
+        if (trimmed !== ep.previewCode) throw new Error("인가 코드가 올바르지 않습니다.");
+        UNLOCKED_PREVIEWS[ep.id] = {
+          text: ep.text || "",
+          authorNote: ep.authorNote || "",
+          media: ep.media || {}
+        };
+      } else {
+        throw new Error("미리보기 암호화 데이터가 없습니다.");
+      }
+      const saved = readLS(PREVIEW_CODES_KEY, {});
+      saved[ep.id] = trimmed;
+      writeLS(PREVIEW_CODES_KEY, saved);
+      return UNLOCKED_PREVIEWS[ep.id];
+    }
+
+    document.getElementById("pv-close-btn")?.addEventListener("click", () => {
+      document.getElementById("pv-code-input").value = "";
+      document.getElementById("preview-auth-modal").classList.remove("is-open");
+    });
+
+    async function submitPreviewAuth() {
+      const errEl = document.getElementById("pv-err");
+      const inp = document.getElementById("pv-code-input");
+      const btn = document.getElementById("pv-submit-btn");
+      const ep = getAllEpisodes(true).find((x) => x.id === pendingPreviewEpId);
+      if (!ep) return;
+      btn.disabled = true;
+      errEl.textContent = "확인 중...";
+      try {
+        await unlockPreviewWithCode(ep, inp.value);
+        inp.value = "";
+        errEl.textContent = "";
+        document.getElementById("preview-auth-modal").classList.remove("is-open");
+        renderFolders();
+        openEpisode(ep.id, { ...pendingPreviewOpts, _triedSaved: true });
+      } catch (err) {
+        errEl.textContent = err?.name === "OperationError" ? "인가 코드가 올바르지 않습니다." : (err?.message || "인가 코드가 올바르지 않습니다.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+    document.getElementById("pv-submit-btn")?.addEventListener("click", submitPreviewAuth);
+    document.getElementById("pv-code-input")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); submitPreviewAuth(); }
+    });
 try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catch {}
 
     function getInitialOpenPartId() {
@@ -2077,19 +2296,28 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
                 const stat = CLOUD_RATING_STATS[ep.id];
                 const rated = RATINGS[ep.id];
                 const bm = BOOKMARKS.has(ep.id);
+                const isPv = Boolean(ep.isPreview);
+                const pvUnlocked = isPreviewUnlocked(ep);
                 const starHtml = stat && stat.count
                   ? `<span class="ep-star-badge">★ ${stat.avg} (${stat.count})</span>`
                   : (rated ? `<span class="ep-star-badge">★ ${rated}</span>` : "");
+                let rightDate = ep.date || "";
+                if (isPv) {
+                  if (pvUnlocked) rightDate = ep.releaseAt ? `선열람 · ${formatReleaseDate(ep.releaseAt)}` : "선열람";
+                  else if (ep.releaseAt) rightDate = isReleasePassed(ep.releaseAt) ? "공개 전환 대기" : `${formatReleaseDate(ep.releaseAt)} 공개`;
+                  else rightDate = "열람 인가 대기";
+                }
                 return `
-                  <button type="button" class="ep-row" data-ep-id="${escapeHtml(ep.id)}">
-                    <span style="display:inline-flex;align-items:center;">
+                  <button type="button" class="ep-row ${isPv && !pvUnlocked ? "is-preview-locked" : ""}" data-ep-id="${escapeHtml(ep.id)}">
+                    <span style="display:inline-flex;align-items:center;min-width:0;">
                       ${bm ? `<span class="ep-bm-dot" style="margin-right:8px;" title="책갈피"></span>` : ""}
+                      ${isPv ? `<span class="ep-pv-badge ${pvUnlocked ? "is-unlocked" : ""}">${pvUnlocked ? "🔓 선공개" : "🔒 선공개"}</span>` : ""}
                       <span class="ep-badge">${escapeHtml(ep.epLabel)}</span>
                       <span class="ep-name">${escapeHtml(ep.title)}</span>
                     </span>
                     <span class="ep-meta-right">
                       ${starHtml}
-                      <span>${escapeHtml(ep.date || "")}</span>
+                      <span>${escapeHtml(rightDate)}</span>
                     </span>
                   </button>
                 `;
@@ -2525,8 +2753,31 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
 
     function openEpisode(epId, opts = {}) {
       const allPub = getAllEpisodes(false);
-      const found = getAllEpisodes(true).find((x) => x.id === epId);
+      let found = getAllEpisodes(true).find((x) => x.id === epId);
       if (!found) return;
+      if (found.isPreview && !isPreviewUnlocked(found)) {
+        const savedCodes = readLS(PREVIEW_CODES_KEY, {});
+        const saved = savedCodes[found.id];
+        if (saved && !opts._triedSaved) {
+          unlockPreviewWithCode(found, saved)
+            .then(() => {
+              renderFolders();
+              openEpisode(epId, { ...opts, _triedSaved: true });
+            })
+            .catch(() => {
+              delete savedCodes[found.id];
+              writeLS(PREVIEW_CODES_KEY, savedCodes);
+              openPreviewModal(found, opts);
+            });
+          return;
+        }
+        openPreviewModal(found, opts);
+        return;
+      }
+      if (found.isPreview && UNLOCKED_PREVIEWS[found.id]) {
+        const dec = UNLOCKED_PREVIEWS[found.id];
+        found = { ...found, text: dec.text, authorNote: dec.authorNote, media: dec.media };
+      }
       state.currentEpId = found.id;
       state.currentMedia = found.media || {};
       pendingSelection = null;
@@ -2580,9 +2831,9 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       const prevBtn = document.getElementById("reader-prev-btn");
       const nextBtn = document.getElementById("reader-next-btn");
       prevBtn.style.display = prevEp ? "inline-flex" : "none";
-      if (prevEp) prevBtn.textContent = `← 이전 파일: ${prevEp.epLabel}`;
+      if (prevEp) prevBtn.textContent = `← 이전 파일: ${prevEp.epLabel}${prevEp.isPreview && !isPreviewUnlocked(prevEp) ? " 🔒" : ""}`;
       nextBtn.style.display = nextEp ? "inline-flex" : "none";
-      if (nextEp) nextBtn.textContent = `다음 파일: ${nextEp.epLabel} →`;
+      if (nextEp) nextBtn.textContent = `다음 파일: ${nextEp.epLabel}${nextEp.isPreview && !isPreviewUnlocked(nextEp) ? " 🔒" : ""} →`;
 
       const nextHash = `#ep=${encodeURIComponent(found.id)}`;
       if (!opts.fromHash && location.hash !== nextHash) {
@@ -3339,14 +3590,35 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       writerTitleInput.value = "";
       writerNoteInput.value = "";
       writerTa.value = "";
+      document.getElementById("writer-release-at").value = "";
+      document.getElementById("writer-preview-code").value = "";
+      document.getElementById("writer-preview-acc").open = false;
       writerAlign = "left";
       syncAlignButtons();
       document.getElementById("writer-new-btn").style.display = "none";
       document.getElementById("writer-publish-btn").textContent = "출고(공개)하기";
       document.getElementById("writer-draft-pub-btn").textContent = "퇴고(비공개)";
+      document.getElementById("writer-preview-pub-btn").textContent = "🔒 미리보기로 출고";
       updateWriterCount();
     }
     document.getElementById("writer-new-btn").addEventListener("click", resetWriterForm);
+
+    document.getElementById("writer-gen-code-btn")?.addEventListener("click", () => {
+      const inp = document.getElementById("writer-preview-code");
+      inp.value = generatePreviewCode();
+      flashWriterStatus("회차 전용 인가 코드가 생성되었습니다.");
+    });
+    document.getElementById("writer-copy-code-btn")?.addEventListener("click", async () => {
+      const code = document.getElementById("writer-preview-code").value.trim();
+      if (!code) { flashWriterStatus("복사할 인가 코드가 없습니다."); return; }
+      try {
+        await navigator.clipboard.writeText(code);
+        flashWriterStatus(`코드 복사됨: ${code}`);
+      } catch {
+        prompt("아래 코드를 복사하세요:", code);
+      }
+    });
+    document.getElementById("writer-preview-pub-btn")?.addEventListener("click", () => publishWriterEpisode(false, true));
 
     function populateWriterParts() {
       const prev = writerPartSelect.value;
@@ -3383,11 +3655,23 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       if (del.includes(ep.id)) writeLS(KEYS.DELETED_EPS, del.filter((id) => id !== ep.id));
     }
 
-    function publishWriterEpisode(isDraft) {
+    function publishWriterEpisode(isDraft, isPreview) {
       const targetPart = PARTS.find((p) => p.id === writerPartSelect.value) || PARTS[0];
       const title = writerTitleInput.value.trim();
       const text = writerTa.value.trim();
+      const releaseAt = document.getElementById("writer-release-at").value.trim();
+      const previewCode = document.getElementById("writer-preview-code").value.trim();
       if (!targetPart || !title || !text) { flashWriterStatus("제목과 본문을 모두 입력해 주세요."); return; }
+      if (isPreview && !isDraft) {
+        if (!previewCode) {
+          document.getElementById("writer-preview-acc").open = true;
+          flashWriterStatus("미리보기 인가 코드를 입력하거나 [생성]을 눌러 주세요.");
+          return;
+        }
+        if (previewCode.length < 6 && !confirm("인가 코드가 짧아 추측에 취약할 수 있습니다. 이 코드로 미리보기 출고할까요?")) {
+          return;
+        }
+      }
       const ep = {
         id: editingEpId || `${targetPart.id}-e-${Date.now()}`,
         epLabel: writerEpLabel.value.trim() || `FILE ${String(targetPart.episodes.length + 1).padStart(2, "0")}`,
@@ -3396,12 +3680,16 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         align: writerAlign,
         authorNote: writerNoteInput.value.trim(),
         isDraft: Boolean(isDraft),
+        isPreview: Boolean(isPreview && !isDraft),
+        releaseAt: (isPreview && !isDraft) ? releaseAt : "",
+        previewCode: (isPreview && !isDraft) ? previewCode : "",
         media: { ...draftMedia },
         text
       };
       PARTS.forEach((p) => { if (p.id !== targetPart.id) p.episodes = p.episodes.filter((e) => e.id !== ep.id); });
       const idx = targetPart.episodes.findIndex((e) => e.id === ep.id);
       if (idx !== -1) targetPart.episodes[idx] = ep; else targetPart.episodes.push(ep);
+      delete UNLOCKED_PREVIEWS[ep.id];
       persistCustomEpisode(targetPart.id, ep);
       try { localStorage.removeItem(KEYS.DRAFT); } catch {}
       state.openPartId = targetPart.id;
@@ -3415,7 +3703,10 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         writerModalCard.classList.remove("is-focus");
         document.getElementById("writer-focus-btn")?.classList.remove("is-active");
         writerModal.classList.remove("is-open");
-        showUnlockToast("출고 완료", `${ep.epLabel} · ${ep.title}`);
+        showUnlockToast(
+          ep.isPreview ? "미리보기 출고 완료" : "출고 완료",
+          `${ep.epLabel} · ${ep.title}`
+        );
       }
     }
 
@@ -3423,38 +3714,86 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       const box = document.getElementById("writer-ep-list");
       const all = getAllEpisodes(true);
       box.innerHTML = all.length
-        ? all.map((ep) => `
+        ? all.map((ep) => {
+          const passed = ep.isPreview && isReleasePassed(ep.releaseAt);
+          return `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;">
             <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
               <span class="tag">${escapeHtml(ep.part.num)}</span>
               ${ep.isDraft ? `<span style="color:#facc15;font-weight:700;">[퇴고]</span> ` : ""}
+              ${ep.isPreview ? `<span style="color:${passed ? "#4ade80" : "#fbbf24"};font-weight:700;">[미리보기${passed ? "·공개일경과" : ""}]</span> ` : ""}
               <strong>${escapeHtml(ep.epLabel)}</strong> · ${escapeHtml(ep.title)}
               ${RATINGS[ep.id] ? `<span style="color:#facc15;margin-left:4px;">★${RATINGS[ep.id]}</span>` : ""}
             </span>
             <span style="display:flex;gap:8px;flex-shrink:0;">
+              ${ep.isPreview && ep.previewCode ? `<button type="button" data-we-copy="${escapeHtml(ep.previewCode)}" style="color:#fbbf24;" title="인가 코드 복사">코드</button>` : ""}
               ${ep.isDraft ? `<button type="button" data-we-pub="${escapeHtml(ep.id)}" style="color:#4ade80;font-weight:700;">출고</button>` : ""}
+              ${(!ep.isDraft && ep.isPreview) ? `<button type="button" data-we-pub="${escapeHtml(ep.id)}" style="color:#4ade80;font-weight:700;">일반 공개</button>` : ""}
               <button type="button" data-we-edit="${escapeHtml(ep.id)}" style="color:var(--accent);">수정</button>
               <button type="button" data-we-del="${escapeHtml(ep.id)}" style="color:#fca5a5;">삭제</button>
             </span>
           </div>
-        `).join("")
+        `;
+        }).join("")
         : `<div style="font-size:12px;color:var(--muted);">등록된 파일이 없습니다.</div>`;
-      box.querySelectorAll("[data-we-pub]").forEach((btn) => btn.addEventListener("click", () => {
+
+      box.querySelectorAll("[data-we-copy]").forEach((btn) => btn.addEventListener("click", async () => {
+        const code = btn.dataset.weCopy;
+        try {
+          await navigator.clipboard.writeText(code);
+          flashWriterStatus(`인가 코드 복사됨: ${code}`);
+        } catch {
+          prompt("아래 인가 코드를 복사하세요:", code);
+        }
+      }));
+      box.querySelectorAll("[data-we-pub]").forEach((btn) => btn.addEventListener("click", async () => {
         const id = btn.dataset.wePub;
         const found = getAllEpisodes(true).find((x) => x.id === id);
         if (!found) return;
         const part = PARTS.find((p) => p.id === found.part.id);
         const target = part && part.episodes.find((e) => e.id === id);
         if (!part || !target) return;
+        if (target.isPreview) {
+          if (target.previewEnc && !(target.text || "").length) {
+            const code = prompt(`[${target.epLabel}] 암호화된 미리보기입니다.\n일반 공개로 전환하려면 현재 인가 코드를 입력하세요.`);
+            if (!code) return;
+            try {
+              const dec = await unlockPreviewWithCode(target, code);
+              target.text = dec.text;
+              target.authorNote = dec.authorNote;
+              target.media = dec.media;
+            } catch {
+              alert("인가 코드가 올바르지 않습니다.");
+              return;
+            }
+          }
+          if (!confirm(`'${target.title}'을(를) 일반 공개로 전환할까요?\n전환 후 [사이트에 바로 공개]를 눌러야 모든 독자에게 반영됩니다.`)) return;
+        }
         target.isDraft = false;
+        target.isPreview = false;
+        delete target.previewCode;
+        delete target.previewEnc;
+        delete target.releaseAt;
+        delete UNLOCKED_PREVIEWS[id];
         persistCustomEpisode(part.id, target);
         renderFolders();
         renderWriterEpisodes();
-        flashWriterStatus(`'${target.title}' 출고 완료`);
+        flashWriterStatus(`'${target.title}' 일반 공개 전환 완료`);
       }));
-      box.querySelectorAll("[data-we-edit]").forEach((btn) => btn.addEventListener("click", () => {
-        const found = getAllEpisodes(true).find((x) => x.id === btn.dataset.weEdit);
+      box.querySelectorAll("[data-we-edit]").forEach((btn) => btn.addEventListener("click", async () => {
+        let found = getAllEpisodes(true).find((x) => x.id === btn.dataset.weEdit);
         if (!found) return;
+        if (found.isPreview && found.previewEnc && !(found.text || "").length) {
+          const code = prompt(`[${found.epLabel}] 암호화된 미리보기입니다.\n편집하려면 현재 인가 코드를 입력하세요.`);
+          if (!code) return;
+          try {
+            const dec = await unlockPreviewWithCode(found, code);
+            found = { ...found, text: dec.text, authorNote: dec.authorNote, media: dec.media, previewCode: code.trim() };
+          } catch {
+            alert("인가 코드가 올바르지 않습니다.");
+            return;
+          }
+        }
         editingEpId = found.id;
         draftMedia = { ...(found.media || {}) };
         writerPartSelect.value = found.part.id;
@@ -3462,11 +3801,15 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         writerTitleInput.value = found.title || "";
         writerNoteInput.value = found.authorNote || "";
         writerTa.value = found.text || "";
+        document.getElementById("writer-release-at").value = found.releaseAt || "";
+        document.getElementById("writer-preview-code").value = found.previewCode || "";
+        document.getElementById("writer-preview-acc").open = Boolean(found.isPreview);
         writerAlign = found.align || "left";
         syncAlignButtons();
         document.getElementById("writer-new-btn").style.display = "inline-flex";
-        document.getElementById("writer-publish-btn").textContent = "수정(공개) 저장";
+        document.getElementById("writer-publish-btn").textContent = "일반 공개 저장";
         document.getElementById("writer-draft-pub-btn").textContent = "퇴고로 저장";
+        document.getElementById("writer-preview-pub-btn").textContent = "🔒 미리보기 저장";
         updateWriterCount();
       }));
       box.querySelectorAll("[data-we-del]").forEach((btn) => btn.addEventListener("click", () => {
@@ -3478,6 +3821,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         writeLS(KEYS.CUSTOM_EPS, readLS(KEYS.CUSTOM_EPS, []).filter((x) => x && x.ep && x.ep.id !== id));
         const del = readLS(KEYS.DELETED_EPS, []);
         if (!del.includes(id)) { del.push(id); writeLS(KEYS.DELETED_EPS, del); }
+        delete UNLOCKED_PREVIEWS[id];
         if (editingEpId === id) resetWriterForm();
         renderFolders();
         renderWriterEpisodes();
@@ -3802,28 +4146,73 @@ relBox.querySelectorAll("[data-wr-del]").forEach((b) => b.addEventListener("clic
         return;
       }
 
-      const publicData = {
-        parts: PARTS.map((p) => ({
-          ...p,
-          episodes: (p.episodes || []).filter((ep) => !ep.isDraft)
-        })),
-        wiki: WIKI_LIST.filter((w) => w.public !== false),
-        chars: CHAR_LIST.filter((c) => c.public !== false),
-        rels: REL_LIST.filter((r) => r.public !== false)
-      };
-      const content = `window.SITE_DATA = ${JSON.stringify(publicData, null, 2)};\n`;
-      const apiUrl = `https://api.github.com/repos/${GH_REPO}/contents/${GH_FILE}`;
-      const headers = {
-        "Authorization": `Bearer ${token}`,
-        "Accept": "application/vnd.github+json",
-        "Content-Type": "application/json"
-      };
-
       btn.disabled = true;
-      btn.textContent = "반영 중...";
-      if (st) st.textContent = "GitHub 저장소로 전송 중...";
+      btn.textContent = "암호화·반영 중...";
+      if (st) st.textContent = "미리보기 암호화 및 GitHub 전송 중...";
 
       try {
+        const publicParts = await Promise.all(PARTS.map(async (p) => {
+          const pubEps = [];
+          for (const ep of (p.episodes || [])) {
+            if (ep.isDraft) continue;
+            if (ep.isPreview) {
+              if (ep.previewCode && (ep.text || "").length > 0) {
+                const enc = await encryptPreviewPayload(ep.previewCode, {
+                  text: ep.text || "",
+                  authorNote: ep.authorNote || "",
+                  media: ep.media || {}
+                });
+                pubEps.push({
+                  id: ep.id,
+                  epLabel: ep.epLabel,
+                  title: ep.title,
+                  date: ep.date,
+                  align: ep.align,
+                  isDraft: false,
+                  isPreview: true,
+                  releaseAt: ep.releaseAt || "",
+                  previewEnc: enc,
+                  text: "",
+                  authorNote: "",
+                  media: {}
+                });
+              } else if (ep.previewEnc) {
+                pubEps.push({
+                  id: ep.id,
+                  epLabel: ep.epLabel,
+                  title: ep.title,
+                  date: ep.date,
+                  align: ep.align,
+                  isDraft: false,
+                  isPreview: true,
+                  releaseAt: ep.releaseAt || "",
+                  previewEnc: ep.previewEnc,
+                  text: "",
+                  authorNote: "",
+                  media: {}
+                });
+              }
+            } else {
+              pubEps.push(ep);
+            }
+          }
+          return { ...p, episodes: pubEps };
+        }));
+
+        const publicData = {
+          parts: publicParts,
+          wiki: WIKI_LIST.filter((w) => w.public !== false),
+          chars: CHAR_LIST.filter((c) => c.public !== false),
+          rels: REL_LIST.filter((r) => r.public !== false)
+        };
+        const content = `window.SITE_DATA = ${JSON.stringify(publicData, null, 2)};\n`;
+        const apiUrl = `https://api.github.com/repos/${GH_REPO}/contents/${GH_FILE}`;
+        const headers = {
+          "Authorization": `Bearer ${token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        };
+        
         let sha = null;
         const getRes = await fetch(`${apiUrl}?ref=${GH_BRANCH}`, { headers });
         if (getRes.ok) {

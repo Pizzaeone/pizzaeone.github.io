@@ -541,6 +541,63 @@
       --scene-hl: rgba(234, 179, 8, 0.34);
     }
 
+    .reader-overlay[data-scene-theme="white"] {
+      --scene-bg: #ffffff;
+      --scene-header: rgba(255, 255, 255, 0.94);
+      --scene-surface: #f3f4f6;
+      --scene-surface-alt: #e5e7eb;
+      --scene-text: #18181b;
+      --scene-muted: #52525b;
+      --scene-line: rgba(24, 24, 27, 0.14);
+      --scene-line-strong: rgba(24, 24, 27, 0.28);
+      --scene-accent: #18181b;
+      --scene-hl: rgba(250, 204, 21, 0.38);
+    }
+    .reader-top {
+      position: relative;
+      z-index: 20;
+    }
+    .reader-settings-pop {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 14px;
+      width: min(300px, calc(100vw - 28px));
+      background: var(--scene-surface);
+      color: var(--scene-text);
+      border: 1px solid var(--scene-line-strong);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 30;
+    }
+    .reader-settings-pop.is-open { display: flex; }
+    .rs-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .rs-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--scene-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .rs-btn-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .rs-btn-group .chip-btn {
+      flex: 1;
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+
     .reader-overlay,
     .writer-preview-overlay {
       position: fixed;
@@ -1074,9 +1131,40 @@
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
         <!-- Minimal speaker icon ONLY shown when episode has BGM; NO text label, NO track name -->
         <button type="button" id="reader-sound-btn" class="chip-btn speaker-btn" aria-label="소리 켜기/끄기" style="display:none;">🔇</button>
+        <button type="button" id="reader-settings-btn" class="chip-btn" aria-label="보기 설정">Aa</button>
         <button type="button" id="reader-bookmark-btn" class="chip-btn"><svg class="bm-icon" viewBox="0 0 16 20" width="12" height="15" aria-hidden="true"><path d="M2 1.5h12a1 1 0 0 1 1 1v16l-7-4.5-7 4.5v-16a1 1 0 0 1 1-1z" /></svg>책갈피</button>
         <button type="button" id="reader-hl-btn" class="chip-btn">밑줄</button>
         <button type="button" id="reader-memo-btn" class="chip-btn">주석함</button>
+      </div>
+      <div id="reader-settings-panel" class="reader-settings-pop" role="dialog" aria-label="본문 보기 설정">
+        <div class="rs-row">
+          <div class="rs-label">
+            <span>글자 크기</span>
+            <span id="rs-size-val">17px</span>
+          </div>
+          <div class="rs-btn-group">
+            <button type="button" id="rs-size-dec" class="chip-btn">A-</button>
+            <button type="button" id="rs-size-reset" class="chip-btn">기본</button>
+            <button type="button" id="rs-size-inc" class="chip-btn">A+</button>
+          </div>
+        </div>
+        <div class="rs-row">
+          <div class="rs-label"><span>글꼴</span></div>
+          <div class="rs-btn-group">
+            <button type="button" class="chip-btn" data-rs-font="serif">명조</button>
+            <button type="button" class="chip-btn" data-rs-font="sans">고딕</button>
+          </div>
+        </div>
+        <div class="rs-row">
+          <div class="rs-label"><span>서류 용지 변경</span></div>
+          <div class="rs-btn-group">
+            <button type="button" class="chip-btn" data-rs-theme="auto">자동</button>
+            <button type="button" class="chip-btn" data-rs-theme="default">어둡게</button>
+            <button type="button" class="chip-btn" data-rs-theme="dark">더 어둡게</button>
+            <button type="button" class="chip-btn" data-rs-theme="light">밝게</button>
+            <button type="button" class="chip-btn" data-rs-theme="white">더 밝게</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -2135,6 +2223,84 @@
     }
     document.addEventListener("click", () => document.getElementById("fn-popover").classList.remove("is-open"));
 
+    /* ==================== READER DISPLAY SETTINGS ==================== */
+    const READER_PREFS_KEY = "kwh_reader_prefs";
+    const readerPrefs = {
+      size: 17,
+      font: "serif",
+      theme: "auto",
+      ...readLS(READER_PREFS_KEY, {})
+    };
+
+    function applyReaderTheme(sceneTheme) {
+      const target = readerPrefs.theme === "auto"
+        ? (sceneTheme || state.activeSceneTheme || "default")
+        : readerPrefs.theme;
+      readerOverlay.setAttribute("data-scene-theme", target);
+    }
+
+    function applyReaderPrefs() {
+      const size = Math.min(26, Math.max(13, Number(readerPrefs.size) || 17));
+      readerPrefs.size = size;
+      readerOverlay.style.setProperty("--reader-size", `${size}px`);
+      readerOverlay.style.setProperty(
+        "--reader-font",
+        readerPrefs.font === "sans"
+          ? '"Pretendard", "Noto Sans KR", sans-serif'
+          : '"Noto Serif KR", serif'
+      );
+      const sizeEl = document.getElementById("rs-size-val");
+      if (sizeEl) sizeEl.textContent = `${size}px`;
+      document.querySelectorAll("[data-rs-font]").forEach((b) =>
+        b.classList.toggle("is-active", b.dataset.rsFont === readerPrefs.font)
+      );
+      document.querySelectorAll("[data-rs-theme]").forEach((b) =>
+        b.classList.toggle("is-active", b.dataset.rsTheme === readerPrefs.theme)
+      );
+      applyReaderTheme(state.activeSceneTheme);
+      writeLS(READER_PREFS_KEY, readerPrefs);
+    }
+
+    const readerSettingsBtn = document.getElementById("reader-settings-btn");
+    const readerSettingsPanel = document.getElementById("reader-settings-panel");
+
+    readerSettingsBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = readerSettingsPanel.classList.toggle("is-open");
+      readerSettingsBtn.classList.toggle("is-active", open);
+    });
+    readerSettingsPanel?.addEventListener("click", (e) => e.stopPropagation());
+    document.addEventListener("click", () => {
+      readerSettingsPanel?.classList.remove("is-open");
+      readerSettingsBtn?.classList.remove("is-active");
+    });
+
+    document.getElementById("rs-size-dec")?.addEventListener("click", () => {
+      readerPrefs.size = Math.max(13, readerPrefs.size - 1);
+      applyReaderPrefs();
+    });
+    document.getElementById("rs-size-inc")?.addEventListener("click", () => {
+      readerPrefs.size = Math.min(26, readerPrefs.size + 1);
+      applyReaderPrefs();
+    });
+    document.getElementById("rs-size-reset")?.addEventListener("click", () => {
+      readerPrefs.size = 17;
+      applyReaderPrefs();
+    });
+    document.querySelectorAll("[data-rs-font]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        readerPrefs.font = btn.dataset.rsFont;
+        applyReaderPrefs();
+      });
+    });
+    document.querySelectorAll("[data-rs-theme]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        readerPrefs.theme = btn.dataset.rsTheme;
+        applyReaderPrefs();
+      });
+    });
+    applyReaderPrefs();
+
     function evaluateScrollTriggers(scrollEl, contentEl, isPreview) {
       const readLine = scrollEl.getBoundingClientRect().top + scrollEl.clientHeight * 0.35;
       const triggers = contentEl.querySelectorAll(".scene-trigger");
@@ -2157,7 +2323,7 @@
       } else {
         if (state.activeSceneTheme !== nextScene) {
           state.activeSceneTheme = nextScene;
-          readerOverlay.setAttribute("data-scene-theme", nextScene);
+          applyReaderTheme(nextScene);
         }
         applyBgm(nextBgm);
       }
@@ -2236,7 +2402,7 @@
       state.activeSceneTheme = "default";
       state.activeBgmKey = "none";
       stopBgm();
-      readerOverlay.setAttribute("data-scene-theme", "default");
+      applyReaderTheme("default");
 
       document.getElementById("reader-heading").textContent = `${found.epLabel} · ${found.title}`;
       const noteCard = document.getElementById("reader-note-card");

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kilroy Was Here — 비공개 조사철 제1981-08호</title>
+  <title>Kilroy Was Here</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1094,7 +1094,7 @@
           <!-- 3. Episode Star Rating -->
           <div class="reader-footer-card">
             <div class="reader-footer-title">
-              <span>보안 등급 <span id="rating-avg-summary" style="font-size:12px;color:#facc15;font-weight:600;margin-left:8px;"></span></span>
+              <span>열람 후기 <span id="rating-avg-summary" style="font-size:12px;color:#facc15;font-weight:600;margin-left:8px;"></span></span>
               <div style="display:flex;align-items:center;gap:8px;">
                 <span id="reader-star-status" class="reader-muted"></span>
                 <button type="button" id="reader-star-clear" class="reader-muted" style="font-size:11.5px;display:none;">초기화</button>
@@ -1106,7 +1106,7 @@
           <!-- 4. Comments & Replies (with pinned nickname) -->
           <div class="reader-footer-card">
             <div class="reader-footer-title">
-              <span>감찰 기록 · 회신</span>
+              <span>열람 기록 · 회신</span>
               <span id="cmt-count-label" class="reader-muted">0개</span>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -1123,7 +1123,7 @@
           <!-- 5. Private Reader Memo -->
           <div class="reader-footer-card">
             <div class="reader-footer-title">
-              <span>감찰 메모</span>
+              <span>열람 메모</span>
               <span id="reader-private-memo-status" class="reader-muted">자동 저장</span>
             </div>
             <textarea id="reader-private-memo" rows="3" placeholder="이 파일을 읽으며 떠오른 단서나 생각을 나만 볼 수 있게 기록하세요..."></textarea>
@@ -1153,7 +1153,7 @@
         <strong id="wp-heading" style="font-size:13.5px;">미리보기</strong>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <button type="button" id="wp-toggle-tags-btn" class="chip-btn is-active">기록자 전용 연출 태그 보기 ON</button>
+        <button type="button" id="wp-toggle-tags-btn" class="chip-btn is-active">감찰자 전용 연출 태그 보기 ON</button>
       </div>
     </div>
     <div id="wp-scroll" class="reader-scroll">
@@ -1250,7 +1250,7 @@
     <div id="writer-modal-card" class="modal-card writer-modal-card">
       <div class="modal-head">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <strong>기록자 스튜디오</strong>
+          <strong>감찰 일지</strong>
           <button type="button" id="writer-tab-editor-btn" class="chip-btn is-active">파일 · 부 관리</button>
           <button type="button" id="writer-tab-lore-btn" class="chip-btn">관련 기록 관리</button>
         </div>
@@ -3272,4 +3272,367 @@
         document.getElementById("wl-rel-save-btn").textContent = "수정 저장";
         document.getElementById("wl-rel-cancel-btn").style.display = "inline-flex";
       }));
-      relBox.querySelectorAll("[data-wr-del]").forEach((b) => b.addEventListener("click", () =>
+relBox.querySelectorAll("[data-wr-del]").forEach((b) => b.addEventListener("click", () => { REL_LIST = REL_LIST.filter((x) => x.id !== b.dataset.wrDel); writeLS(KEYS.RELS, REL_LIST); renderWriterLoreLists(); }));
+    }
+
+    /* ==================== DATA.JS EXPORT & JSON BACKUP ==================== */
+    function downloadTextFile(filename, text, mime) {
+      const blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    const GH_REPO = "Pizzaeone/pizzaeone.github.io";
+    const GH_BRANCH = "main";
+    const GH_FILE = "data.js";
+    const GH_TOKEN_KEY = "kwh_gh_token";
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
+    function syncGhTokenUi() {
+      const inp = document.getElementById("gh-token-in");
+      const st = document.getElementById("gh-sync-status");
+      const saved = localStorage.getItem(GH_TOKEN_KEY) || "";
+      if (inp && saved && !inp.value) inp.placeholder = "토큰 연결됨 (변경 시 새로 입력)";
+      if (st && !st.textContent) st.textContent = saved ? "✅ GitHub 연결 준비 완료" : "최초 1회 GitHub 토큰을 저장해 주세요.";
+    }
+    syncGhTokenUi();
+
+    document.getElementById("gh-token-save-btn")?.addEventListener("click", () => {
+      const inp = document.getElementById("gh-token-in");
+      const st = document.getElementById("gh-sync-status");
+      const val = inp ? inp.value.trim() : "";
+      if (!val) {
+        localStorage.removeItem(GH_TOKEN_KEY);
+        if (st) st.textContent = "저장된 토큰이 삭제되었습니다.";
+        return;
+      }
+      localStorage.setItem(GH_TOKEN_KEY, val);
+      inp.value = "";
+      inp.placeholder = "토큰 연결됨 (변경 시 새로 입력)";
+      if (st) st.textContent = "✅ 토큰 저장 완료! 이제 원클릭 공개가 가능합니다.";
+    });
+
+    document.getElementById("gh-publish-btn")?.addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      const st = document.getElementById("gh-sync-status");
+      const token = localStorage.getItem(GH_TOKEN_KEY) || document.getElementById("gh-token-in")?.value.trim() || "";
+      if (!token) {
+        if (st) st.textContent = "먼저 아래 칸에 GitHub 토큰을 입력해 저장해 주세요.";
+        return;
+      }
+
+      const publicData = {
+        parts: PARTS.map((p) => ({
+          ...p,
+          episodes: (p.episodes || []).filter((ep) => !ep.isDraft)
+        })),
+        wiki: WIKI_LIST.filter((w) => w.public !== false),
+        chars: CHAR_LIST.filter((c) => c.public !== false),
+        rels: REL_LIST.filter((r) => r.public !== false)
+      };
+      const content = `window.SITE_DATA = ${JSON.stringify(publicData, null, 2)};\n`;
+      const apiUrl = `https://api.github.com/repos/${GH_REPO}/contents/${GH_FILE}`;
+      const headers = {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
+      btn.disabled = true;
+      btn.textContent = "반영 중...";
+      if (st) st.textContent = "GitHub 저장소로 전송 중...";
+
+      try {
+        let sha = null;
+        const getRes = await fetch(`${apiUrl}?ref=${GH_BRANCH}`, { headers });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        } else if (getRes.status !== 404) {
+          throw new Error(`조회 실패 (${getRes.status})`);
+        }
+
+        const body = {
+          message: `Update data.js (${new Date().toLocaleString("ko-KR")})`,
+          content: utf8ToBase64(content),
+          branch: GH_BRANCH
+        };
+        if (sha) body.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(body)
+        });
+        if (!putRes.ok) {
+          const errJson = await putRes.json().catch(() => ({}));
+          throw new Error(errJson.message || `업로드 실패 (${putRes.status})`);
+        }
+
+        if (st) st.textContent = "✅ 공개 완료! 1~2분 뒤 모든 독자에게 반영됩니다.";
+        flashWriterStatus("GitHub 자동 반영 완료!");
+      } catch (err) {
+        if (st) st.textContent = `❌ 오류: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 사이트에 바로 공개 (자동 반영)";
+      }
+    });
+
+    document.getElementById("export-backup-btn")?.addEventListener("click", () => {
+      const backup = {
+        exportedAt: new Date().toISOString(),
+        parts: PARTS,
+        wiki: WIKI_LIST,
+        chars: CHAR_LIST,
+        rels: REL_LIST,
+        partColors: readLS(KEYS.PART_COLORS, {}),
+        deletedEps: readLS(KEYS.DELETED_EPS, []),
+        typos: readLS(KEYS.TYPOS, []),
+        memos: readLS(KEYS.MEMOS, []),
+        draft: localStorage.getItem(KEYS.DRAFT) || ""
+      };
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadTextFile(`kilroy-backup-${stamp}.json`, JSON.stringify(backup, null, 2), "application/json;charset=utf-8");
+      flashWriterStatus("전체 백업(.json) 저장 완료");
+    });
+
+    document.getElementById("import-backup-in")?.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || "{}"));
+          if (!Array.isArray(data.parts)) throw new Error("형식 오류");
+          if (!confirm("현재 브라우저의 원고·관련 기록을 백업 파일 내용으로 덮어쓸까요?")) return;
+
+          const customParts = data.parts.map((p) => ({ ...p, episodes: [] }));
+          const customEps = [];
+          data.parts.forEach((p) => {
+            (p.episodes || []).forEach((ep) => customEps.push({ partId: p.id, ep }));
+          });
+
+          writeLS(KEYS.CUSTOM_PARTS, customParts);
+          writeLS(KEYS.CUSTOM_EPS, customEps);
+          if (data.partColors) writeLS(KEYS.PART_COLORS, data.partColors);
+          if (Array.isArray(data.deletedEps)) writeLS(KEYS.DELETED_EPS, data.deletedEps);
+          if (Array.isArray(data.wiki)) writeLS(KEYS.WIKI, data.wiki);
+          if (Array.isArray(data.chars)) writeLS(KEYS.CHARS, data.chars);
+          if (Array.isArray(data.rels)) writeLS(KEYS.RELS, data.rels);
+          if (Array.isArray(data.typos)) writeLS(KEYS.TYPOS, data.typos);
+          if (Array.isArray(data.memos)) writeLS(KEYS.MEMOS, data.memos);
+          if (typeof data.draft === "string") localStorage.setItem(KEYS.DRAFT, data.draft);
+
+          PARTS = JSON.parse(JSON.stringify(data.parts));
+          WIKI_LIST = Array.isArray(data.wiki) ? data.wiki : WIKI_LIST;
+          CHAR_LIST = Array.isArray(data.chars) ? data.chars : CHAR_LIST;
+          REL_LIST = Array.isArray(data.rels) ? data.rels : REL_LIST;
+
+          populateWriterParts();
+          renderFolders();
+          renderWriterEpisodes();
+          renderTypos();
+          renderWriterMemos();
+          renderWriterLoreLists();
+          flashWriterStatus("백업 불러오기 완료!");
+        } catch {
+          alert("올바른 백업(.json) 파일이 아닙니다.");
+        } finally {
+          e.target.value = "";
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    // Init
+    renderFolders();
+
+    function initCloudBindings() {
+      if (!window.KWH_CLOUD) return;
+      window.KWH_CLOUD.subscribeAllRatings((stats) => {
+        CLOUD_RATING_STATS = stats;
+        renderFolders();
+      });
+      window.KWH_CLOUD.subscribeTypos((list) => {
+        CLOUD_TYPOS = list;
+        renderTypos();
+      });
+      if (state.currentEpId) {
+        bindEpisodeRatings(state.currentEpId);
+        bindEpisodeComments(state.currentEpId);
+      }
+    }
+    if (window.KWH_CLOUD) initCloudBindings();
+    else window.addEventListener("kwh-cloud-ready", initCloudBindings, { once: true });
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      where,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAYqVgBhWqEQX_tMCLyQxyVnMMkkIr-KXY",
+      authDomain: "kilroy-archive.firebaseapp.com",
+      projectId: "kilroy-archive",
+      storageBucket: "kilroy-archive.firebasestorage.app",
+      messagingSenderId: "838214777543",
+      appId: "1:838214777543:web:28aa69b849a148c2961ce2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const VOTER_KEY = "kwh_voter_id";
+    let voterId = localStorage.getItem(VOTER_KEY);
+    if (!voterId) {
+      voterId = `v_${crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)}`;
+      localStorage.setItem(VOTER_KEY, voterId);
+    }
+
+    window.KWH_CLOUD = {
+      db,
+      voterId,
+
+      // 1) 공개 댓글 · 답글
+      subscribeComments(epId, callback) {
+        const q = query(collection(db, "comments"), where("epId", "==", String(epId)));
+        return onSnapshot(q, (snap) => {
+          const list = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => {
+              const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : Date.now();
+              const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : Date.now();
+              return tb - ta;
+            });
+          callback(list);
+        }, (err) => console.error("댓글 구독 오류:", err));
+      },
+
+      async addComment(epId, author, text) {
+        return addDoc(collection(db, "comments"), {
+          epId: String(epId),
+          author: (author || "익명").trim().slice(0, 24),
+          text: text.trim().slice(0, 1000),
+          voterId,
+          replies: [],
+          createdAt: serverTimestamp()
+        });
+      },
+
+      async updateCommentReplies(commentId, replies) {
+        return updateDoc(doc(db, "comments", commentId), { replies });
+      },
+
+      async deleteComment(commentId) {
+        return deleteDoc(doc(db, "comments", commentId));
+      },
+
+      // 2) 별점 평균 (회차별 + 메인 목록 전체)
+      subscribeAllRatings(callback) {
+        return onSnapshot(collection(db, "ratings"), (snap) => {
+          const map = {};
+          snap.forEach((d) => {
+            const data = d.data();
+            if (!data.epId || typeof data.score !== "number") return;
+            if (!map[data.epId]) map[data.epId] = { sum: 0, count: 0 };
+            map[data.epId].sum += data.score;
+            map[data.epId].count += 1;
+          });
+          const stats = {};
+          Object.entries(map).forEach(([id, v]) => {
+            stats[id] = { avg: (v.sum / v.count).toFixed(1), count: v.count };
+          });
+          callback(stats);
+        }, (err) => console.error("전체 별점 구독 오류:", err));
+      },
+
+      subscribeRatings(epId, callback) {
+        const q = query(collection(db, "ratings"), where("epId", "==", String(epId)));
+        return onSnapshot(q, (snap) => {
+          let sum = 0;
+          let count = 0;
+          let myScore = 0;
+          snap.forEach((d) => {
+            const data = d.data();
+            if (typeof data.score === "number") {
+              sum += data.score;
+              count += 1;
+              if (data.voterId === voterId) myScore = data.score;
+            }
+          });
+          const avg = count ? (sum / count).toFixed(1) : "0.0";
+          callback({ avg, count, myScore });
+        }, (err) => console.error("별점 구독 오류:", err));
+      },
+
+      async setRating(epId, score) {
+        const docId = `${epId}_${voterId}`;
+        return setDoc(doc(db, "ratings", docId), {
+          epId: String(epId),
+          voterId,
+          score: Number(score),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      },
+
+      async deleteRating(epId) {
+        return deleteDoc(doc(db, "ratings", `${epId}_${voterId}`));
+      },
+
+      // 3) 정오표 제보 실시간 수신
+      subscribeTypos(callback) {
+        return onSnapshot(collection(db, "typos"), (snap) => {
+          const list = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => {
+              const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : Date.now();
+              const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : Date.now();
+              return tb - ta;
+            });
+          callback(list);
+        }, (err) => console.error("정오표 구독 오류:", err));
+      },
+
+      async addTypo(epId, epLabel, text) {
+        return addDoc(collection(db, "typos"), {
+          epId: String(epId || ""),
+          epLabel: String(epLabel || ""),
+          text: (text || "").trim().slice(0, 1000),
+          date: new Date().toISOString().slice(0, 10),
+          createdAt: serverTimestamp()
+        });
+      },
+
+      async deleteTypo(typoId) {
+        return deleteDoc(doc(db, "typos", typoId));
+      }
+    };
+
+    window.dispatchEvent(new Event("kwh-cloud-ready"));
+  </script>
+</body>
+</html>

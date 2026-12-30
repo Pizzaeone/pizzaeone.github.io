@@ -1374,6 +1374,281 @@
       background: rgba(239, 68, 68, 0.08);
       color: #fca5a5;
     }
+
+    /* ==================== HEADER QUICK THEME & NOTICE ==================== */
+    .header-theme-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .header-theme-pop {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 240px;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 65;
+    }
+    .header-theme-pop.is-open { display: flex; }
+    .header-theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .header-theme-grid .chip-btn {
+      padding: 6px 8px;
+      font-size: 11.5px;
+    }
+    :root[data-site-theme="light"] .site-header {
+      background: rgba(243, 237, 226, 0.92);
+      border-bottom-color: var(--line);
+    }
+    :root[data-site-theme="white"] .site-header {
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom-color: var(--line);
+    }
+    :root[data-site-theme="light"] .brand-dot,
+    :root[data-site-theme="white"] .brand-dot {
+      box-shadow: none;
+    }
+
+    /* ==================== READ BADGE & DELTA-T INSTRUMENT ==================== */
+    .ep-row.is-read .ep-name {
+      opacity: 0.78;
+    }
+    .ep-read-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(74, 222, 128, 0.14);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.38);
+      white-space: nowrap;
+    }
+    :root[data-site-theme="light"] .ep-read-badge,
+    :root[data-site-theme="white"] .ep-read-badge {
+      background: rgba(22, 163, 74, 0.12);
+      color: #15803d;
+      border-color: rgba(22, 163, 74, 0.35);
+    }
+    .ep-dt-badge {
+      display: inline-block;
+      font-family: "Inter", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .reader-dt-stamp {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--scene-line);
+      border-left: 3px solid var(--ep-part-color, var(--scene-accent));
+      background: var(--scene-surface);
+      font-family: "Inter", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--scene-muted);
+      letter-spacing: 0.05em;
+    }
+    .reader-dt-stamp.is-visible { display: flex; }
+    .reader-dt-value {
+      font-weight: 700;
+      color: var(--scene-text);
+    }
+    .dt-inline-stamp {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 26px auto;
+      font-family: "Inter", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--scene-accent);
+    }
+    .dt-inline-stamp::before,
+    .dt-inline-stamp::after {
+      content: "";
+      flex: 1;
+      max-width: 90px;
+      height: 1px;
+      background: var(--scene-line-strong);
+    }
+    .dt-inline-pill {
+      padding: 3px 11px;
+      border-radius: 4px;
+      border: 1px solid var(--scene-line-strong);
+      background: var(--scene-surface);
+    }
+
+    /* ==================== SIGNATURE ELEMENTS: REDACT / DIRECTIVE / ARCHIVE / LIP ==================== */
+    .redact-bar {
+      display: inline-block;
+      background: #09090c;
+      color: transparent !important;
+      border-radius: 2px;
+      padding: 0 3px;
+      margin: 0 1px;
+      line-height: 1.15;
+      vertical-align: baseline;
+      user-select: none;
+      -webkit-user-select: none;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+    .reader-overlay[data-scene-theme="dark"] .redact-bar,
+    .writer-preview-overlay[data-scene-theme="dark"] .redact-bar {
+      background: #020305;
+      box-shadow: inset 0 0 0 1px rgba(180, 198, 255, 0.24);
+    }
+    .reader-overlay[data-scene-theme="light"] .redact-bar,
+    .reader-overlay[data-scene-theme="white"] .redact-bar,
+    .writer-preview-overlay[data-scene-theme="light"] .redact-bar {
+      background: #141311;
+    }
+    .redact-bar.is-revealable {
+      cursor: pointer;
+      border-bottom: 1px dashed rgba(250, 204, 21, 0.6);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .redact-bar.is-revealable.is-revealed {
+      background: rgba(250, 204, 21, 0.16);
+      color: inherit !important;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .directive-box {
+      margin: 22px 0;
+      padding: 15px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--scene-line-strong);
+      border-left: 4px solid #dc2626;
+      background: var(--scene-surface);
+      font-family: "Pretendard", "Noto Sans KR", sans-serif;
+      font-size: 0.88em;
+      line-height: 1.7;
+      color: var(--scene-text);
+    }
+    .directive-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 9px;
+      border-bottom: 1px dashed var(--scene-line-strong);
+      font-size: 0.92em;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .directive-stamp {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid rgba(220, 38, 38, 0.6);
+      color: #f87171;
+      flex-shrink: 0;
+    }
+    .reader-overlay[data-scene-theme="light"] .directive-stamp,
+    .reader-overlay[data-scene-theme="white"] .directive-stamp {
+      color: #b91c1c;
+      border-color: rgba(185, 28, 28, 0.5);
+    }
+    .directive-body {
+      white-space: pre-wrap;
+    }
+
+    .archive-note-card {
+      margin: 18px 0;
+      padding: 12px 15px;
+      border-radius: 8px;
+      border: 1px dashed var(--scene-line-strong);
+      background: var(--scene-surface);
+      font-family: "Pretendard", "Noto Sans KR", sans-serif;
+      font-size: 0.84em;
+      line-height: 1.65;
+      color: var(--scene-muted);
+      white-space: pre-wrap;
+    }
+    .archive-note-label {
+      font-weight: 700;
+      color: var(--scene-text);
+      margin-right: 6px;
+    }
+
+    .lip-read {
+      display: inline;
+      font-family: "Pretendard", "Noto Sans KR", sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--scene-accent);
+      background: var(--scene-surface);
+      border: 1px solid var(--scene-line);
+      border-radius: 4px;
+      padding: 1px 6px;
+      margin: 0 2px;
+      font-size: 0.94em;
+    }
+
+    .txt-u {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .scene-divider {
+      border: none;
+      border-top: 1px solid var(--scene-line-strong);
+      width: 44%;
+      margin: 28px auto;
+    }
+    .notice-content {
+      font-size: 13.5px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      color: var(--text);
+    }
+    .shelf-reader-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--panel-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .shelf-color-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
     @media (max-width: 840px) {
       .writer-grid { grid-template-columns: 1fr; }
     }
@@ -1389,6 +1664,20 @@
       <span>KILROY WAS HERE</span>
     </div>
     <nav class="header-actions">
+      <button type="button" id="open-notice-btn" class="chip-btn">조사 안내</button>
+      <div class="header-theme-wrap">
+        <button type="button" id="header-theme-btn" class="chip-btn" aria-label="서류 용지 테마 변경">🌓 용지</button>
+        <div id="header-theme-pop" class="header-theme-pop" role="dialog" aria-label="전체 테마 선택">
+          <div style="font-size:11.5px;font-weight:700;color:var(--muted);">서류 용지 (전체 테마)</div>
+          <div class="header-theme-grid">
+            <button type="button" class="chip-btn" data-rs-theme="default">어둡게</button>
+            <button type="button" class="chip-btn" data-rs-theme="dark">더 어둡게</button>
+            <button type="button" class="chip-btn" data-rs-theme="light">밝게</button>
+            <button type="button" class="chip-btn" data-rs-theme="white">더 밝게</button>
+          </div>
+          <button type="button" class="chip-btn" data-rs-theme="auto" style="width:100%;font-size:11.5px;padding:6px 8px;">자동 (본문 연출 따름)</button>
+        </div>
+      </div>
       <button type="button" id="open-shelf-btn" class="chip-btn">인출 자료함</button>
       <button type="button" id="open-lore-btn" class="chip-btn">관련 기록<span id="lore-progress-badge" class="lore-badge" style="display:none;"></span></button>
       <button type="button" id="open-writer-btn" class="chip-btn">🔒 정보분석실</button>
@@ -1477,6 +1766,10 @@
     </div>
     <div id="reader-scroll" class="reader-scroll">
       <div id="reader-sheet" class="reader-sheet">
+        <div id="reader-dt-stamp" class="reader-dt-stamp">
+          <span id="reader-dt-ep">FILE</span>
+          <span id="reader-dt-value" class="reader-dt-value"></span>
+        </div>
         <div id="reader-content" class="reader-inner"></div>
 
         <!-- Reader Footer (ALL synchronized via --scene-* variables) -->
@@ -1558,6 +1851,10 @@
     </div>
     <div id="wp-scroll" class="reader-scroll">
       <div class="reader-sheet">
+        <div id="wp-dt-stamp" class="reader-dt-stamp">
+          <span id="wp-dt-ep">PREVIEW</span>
+          <span id="wp-dt-value" class="reader-dt-value"></span>
+        </div>
         <div id="wp-content" class="reader-inner"></div>
       </div>
     </div>
@@ -1593,6 +1890,19 @@
           <button type="button" id="next-rate-skip-btn" class="chip-btn">건너뛰고 다음 파일</button>
           <button type="button" id="next-rate-go-btn" class="chip-btn is-active">별점 남기고 다음 파일</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notice / Archive Guide Modal -->
+  <div id="notice-modal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:580px;">
+      <div class="modal-head">
+        <strong>📋 비공개 조사철 열람 안내</strong>
+        <button type="button" id="notice-close-btn" class="chip-btn">닫기</button>
+      </div>
+      <div class="modal-body">
+        <div id="notice-modal-body" class="notice-content"></div>
       </div>
     </div>
   </div>
@@ -1691,9 +2001,10 @@
       <div class="modal-body">
         <div id="writer-editor-pane" class="writer-grid">
           <div style="display:flex;flex-direction:column;gap:10px;">
-            <div style="display:flex;gap:8px;">
-              <select id="writer-part-select" class="field" style="flex:1;"></select>
-              <input id="writer-ep-label" class="field" placeholder="예: FILE 01" style="width:110px;" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="writer-part-select" class="field" style="flex:1;min-width:140px;"></select>
+              <input id="writer-ep-label" class="field" placeholder="예: FILE 01" style="width:104px;" />
+              <input id="writer-delta-t" class="field" placeholder="계기판 (예: Δt +0.2s)" style="width:155px;" />
             </div>
             <input id="writer-title-input" class="field" placeholder="파일(회차) 제목" />
 
@@ -1709,6 +2020,11 @@
               <button type="button" class="chip-btn" data-pop="pop-img">🖼️ 사진 첨부</button>
               <button type="button" class="chip-btn" data-pop="pop-fn">📌 각주</button>
               <button type="button" class="chip-btn" data-pop="pop-align">↔ 부분 정렬</button>
+              <button type="button" class="chip-btn" data-pop="pop-kwh" style="border-color:rgba(250,204,21,0.45);color:#fde68a;">🖋️ 작품 연출</button>
+              <button type="button" class="chip-btn" data-fmt="bold" title="굵게 (**텍스트**)"><strong>B</strong></button>
+              <button type="button" class="chip-btn" data-fmt="italic" title="기울임 (*텍스트*)"><em>I</em></button>
+              <button type="button" class="chip-btn" data-fmt="strike" title="취소선 (~~텍스트~~)"><s>S</s></button>
+              <button type="button" class="chip-btn" data-fmt="under" title="밑줄 (__텍스트__)"><u>U</u></button>
               <button type="button" class="chip-btn" data-sym="“”">“”</button>
               <button type="button" class="chip-btn" data-sym="…">…</button>
               <button type="button" class="chip-btn" data-sym="—">—</button>
@@ -1765,6 +2081,28 @@
               <button type="button" class="chip-btn" data-align-wrap="left">왼쪽</button>
               <button type="button" class="chip-btn" data-align-wrap="center">가운데</button>
               <button type="button" class="chip-btn" data-align-wrap="right">오른쪽</button>
+            </div>
+            <!-- Kilroy Signature Popover -->
+            <div id="pop-kwh" class="tool-pop" style="flex-direction:column;align-items:stretch;gap:8px;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <span style="font-size:11.5px;color:var(--muted);">선택 텍스트(또는 커서):</span>
+                <button type="button" class="chip-btn" id="kwh-redact-btn">⬛ 먹줄 검열</button>
+                <button type="button" class="chip-btn" id="kwh-redact-rev-btn">⬛🔓 클릭 해독 먹줄</button>
+                <button type="button" class="chip-btn" id="kwh-lip-btn">👄 구화 표기</button>
+                <button type="button" class="chip-btn" id="kwh-hr-btn">― 장면 구분선</button>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <input id="kwh-dt-in" class="field" placeholder="본문 중간 시차 변화 (예: Δt 0.0s / 무음 해제)" style="flex:1;min-width:170px;" />
+                <button type="button" class="chip-btn is-active" id="kwh-dt-insert-btn">[Δt] 삽입</button>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <input id="kwh-dir-title" class="field" placeholder="보도지침 제목 (예: 보도지침 제1호 — 여천 창고 사고 건)" style="flex:1;min-width:180px;" />
+                <button type="button" class="chip-btn" id="kwh-dir-insert-btn">📄 보도지침 박스</button>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <input id="kwh-arc-in" class="field" placeholder="아카이브 주 내용 (예: 해당 문서는 1981년 9월 전소 처리되었다.)" style="flex:1;min-width:180px;" />
+                <button type="button" class="chip-btn" id="kwh-arc-insert-btn">🗂️ 아카이브 주</button>
+              </div>
             </div>
 
             <textarea id="writer-ta" class="field" rows="10" placeholder="본문을 입력하세요..."></textarea>
@@ -1850,6 +2188,17 @@
                   <button type="button" id="memo-add-btn" class="chip-btn">추가</button>
                 </div>
                 <div id="writer-memo-list" style="display:flex;flex-direction:column;gap:5px;max-height:140px;overflow-y:auto;"></div>
+              </div>
+            </details>
+
+            <details class="writer-acc">
+              <summary><span>조사 안내 (공지) 편집</span></summary>
+              <div class="writer-acc-body">
+                <textarea id="writer-notice-ta" class="field" rows="5" placeholder="독자에게 보여줄 연재 안내 · 퀴즈 · 교환 독서 공지를 입력하세요..."></textarea>
+                <div style="display:flex;gap:6px;justify-content:flex-end;">
+                  <button type="button" id="writer-notice-reset-btn" class="chip-btn">기본 안내문</button>
+                  <button type="button" id="writer-notice-save-btn" class="chip-btn is-active">공지 저장</button>
+                </div>
               </div>
             </details>
 
@@ -2039,7 +2388,7 @@
 
   <script src="data.js"></script>
   <script>
-    const WRITER_PIN = "062305";
+    const WRITER_PIN_HASH = "33397fbdaa5a907dec4ea7ded1a3783abf787a6849bb431a5e2e3a7f8504786e";
     const KEYS = {
       PARTS_STATE: "kwh_parts_state",
       CUSTOM_PARTS: "kwh_custom_parts",
@@ -2047,6 +2396,8 @@
       DELETED_EPS: "kwh_deleted_eps",
       PART_COLORS: "kwh_part_colors",
       READER_COLOR: "kwh_reader_color",
+      READ_EPS: "kwh_read_eps",
+      NOTICE: "kwh_notice",
       DRAFT: "kwh_draft",
       TYPOS: "kwh_typos",
       MEMOS: "kwh_memos",
@@ -2062,6 +2413,77 @@
       PIN_NICK: "kwh_pinned_nick"
     };
 
+    const DEFAULT_NOTICE = [
+      "■ 비공개 조사철 제1981-08호 — 열람 안내",
+      "",
+      "1. 관련 기록 자동 해금",
+      "본문을 읽으며 핵심 단서(키워드)가 적힌 문단을 지나면 [관련 기록]의 검열 항목·대상자 신상·접선망 및 인물별 추가 기록이 스포일러 없이 단계별로 해제됩니다.",
+      "",
+      "2. 선공개(미리보기) 파일 열람",
+      "🔒 표시가 붙은 선공개 파일은 인가 확인 질의의 정답(띄어쓰기·대소문자 무관) 또는 인가 코드를 입력해 먼저 열람할 수 있습니다.",
+      "",
+      "3. 교환 독서 — 고유 대표색 형광펜 · 메모",
+      "처음 방문하신 모든 열람자에게는 다른 분과 겹치지 않는 고유 대표색이 배정됩니다. 상단 [인출 자료함]에서 내 대표색과 표시 이름을 확인·변경할 수 있으며, 남기신 밑줄·주석·열람자 메모·후기·기록은 추후 교환 독서 합본 PDF에 각자의 색으로 함께 수록됩니다.",
+      "",
+      "4. 보기 설정 & 단축키",
+      "상단 [🌓 용지] 또는 본문 [Aa]에서 글자 크기·글꼴·줄간격·본문 폭과 4단계 전체 용지 테마를 자유롭게 바꿀 수 있습니다. (PC: ←/→ 회차 이동, ESC 닫기)"
+    ].join("\n");
+
+    function sha256Fallback(ascii) {
+      const rightRotate = (v, amt) => (v >>> amt) | (v << (32 - amt));
+      const maxWord = Math.pow(2, 32);
+      let result = "";
+      const words = [];
+      const bytes = new TextEncoder().encode(ascii);
+      const bitLen = bytes.length * 8;
+      const hash = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+      const k = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      for (let i = 0; i < bytes.length; i++) words[i >> 2] |= bytes[i] << ((3 - (i & 3)) * 8);
+      words[bytes.length >> 2] |= 0x80 << ((3 - (bytes.length & 3)) * 8);
+      words[(((bytes.length + 8) >> 6) << 4) + 15] = bitLen;
+      for (let j = 0; j < words.length; j += 16) {
+        const w = words.slice(j, j + 16);
+        const oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          if (i >= 16) {
+            const w15 = w[i - 15], w2 = w[i - 2];
+            const s0 = rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3);
+            const s1 = rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10);
+            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+          }
+          const a = hash[0], e = hash[4];
+          const t1 = (hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & hash[5]) ^ (~e & hash[6])) + k[i] + (w[i] | 0)) | 0;
+          const t2 = ((rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]))) | 0;
+          hash.unshift((t1 + t2) | 0);
+          hash[4] = (hash[4] + t1) | 0;
+          hash.pop();
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      for (let i = 0; i < 8; i++) result += ((hash[i] >>> 0) % maxWord).toString(16).padStart(8, "0");
+      return result;
+    }
+
+    async function sha256Hex(str) {
+      const s = String(str ?? "");
+      if (window.crypto?.subtle) {
+        try {
+          const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+          return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+        } catch {}
+      }
+      return sha256Fallback(s);
+    }
+
     const BGM_LABELS = {
       rain: "빗소리",
       night: "밤바람",
@@ -2073,7 +2495,7 @@
     const FALLBACK_PARTS = [
       {
         id: "kwh-p1",
-        num: "01",
+        num: "00",
         tag: "1부 │ FILE 01-13",
         title: "집요한 남자",
         desc: "녹슨 셔터, 뜨거운 아스팔트. 그 누구의 기억에도 남지 않으려 애쓰던 무더운 여름날에, 낯선 온도와 예기치 않은 거래가 얼굴에 날아들었다.",
@@ -2082,7 +2504,7 @@
       },
       {
         id: "kwh-p2",
-        num: "02",
+        num: "01",
         tag: "2부 │ FILE 14-22",
         title: "기묘한 여자",
         desc: "사라진 것들을 기록하는 일은 대개 어둠 속에서 이루어진다. 젖은 밤공기와 끊긴 호출 너머, 끝내 누구도 서로의 진짜 얼굴을 보지 못한 채 밤이 깊어 간다.",
@@ -2091,7 +2513,7 @@
       },
       {
         id: "kwh-p3",
-        num: "03",
+        num: "02",
         tag: "3부 │ FILE 23-30",
         title: "교만한 남자",
         desc: "가진 것이 많을수록 인간은 보이지 않는 징조에 매달린다. 남해의 짠 바람이 들이치는 높다란 연회장 아래, 밀려 있던 대가가 서서히 수면 위로 떠오른다.",
@@ -2100,7 +2522,7 @@
       },
       {
         id: "kwh-p4",
-        num: "04",
+        num: "03",
         tag: "4부 │ FILE 31-35",
         title: "미련한 남자",
         desc: "어떤 말은 끝내 번역되지 못한 채 계절 속에 남는다. 국가가 지우려 했던 그해 여름의 끝에서, 긁어 새긴 메아리가 돌아온다.",
@@ -2114,6 +2536,7 @@
     const DEFAULT_WIKI = Array.isArray(SITE_DATA.wiki) ? SITE_DATA.wiki : [];
     const DEFAULT_CHARS = Array.isArray(SITE_DATA.chars) ? SITE_DATA.chars : [];
     const DEFAULT_RELS = Array.isArray(SITE_DATA.rels) ? SITE_DATA.rels : [];
+    const DEFAULT_SITE_NOTICE = (typeof SITE_DATA.notice === "string" && SITE_DATA.notice.trim()) ? SITE_DATA.notice : DEFAULT_NOTICE;
 
     function readLS(key, fallback) {
       try {
@@ -2152,6 +2575,7 @@
           if (idx !== -1) part.episodes[idx] = ep; else part.episodes.push(ep);
         });
       }
+      base.forEach((p, idx) => { p.num = String(idx).padStart(2, "0"); });
       return base;
     }
 
@@ -2279,6 +2703,8 @@
     let REL_LIST = readLS(KEYS.RELS, DEFAULT_RELS);
     let UNLOCKED = new Set(readLS(KEYS.UNLOCKED, []));
     let BOOKMARKS = new Set(readLS(KEYS.BOOKMARKS, []));
+    let READ_EPS = new Set(readLS(KEYS.READ_EPS, []));
+    let SITE_NOTICE = readLS(KEYS.NOTICE, DEFAULT_SITE_NOTICE);
     let COMMENTS = readLS(KEYS.COMMENTS, {});
     let RATINGS = readLS(KEYS.RATINGS, {});
     let READER_MEMOS = readLS(KEYS.READER_MEMOS, {});
@@ -2845,9 +3271,26 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
 
         const tab = card.querySelector(".folder-tab");
         if (tab) {
+          const totalParts = Math.max(1, PARTS.length);
+          const isMobile = window.innerWidth <= 760;
           tab.textContent = isSealed ? "🔒" : part.num;
-          tab.style.top = `${26 + (idx % 5) * 76}px`;
-          tab.style.left = window.innerWidth <= 760 ? `${10 + (idx % 5) * 66}px` : "";
+          if (isMobile) {
+            const availW = Math.max(240, (deck.clientWidth || (window.innerWidth - 28)) - 18);
+            const tabW = totalParts > 5 ? Math.max(38, Math.floor((availW - (totalParts - 1) * 4) / totalParts)) : 62;
+            const stepX = totalParts > 1 ? Math.min(tabW + 4, Math.floor((availW - tabW) / (totalParts - 1))) : 0;
+            tab.style.width = `${tabW}px`;
+            tab.style.height = "22px";
+            tab.style.top = "";
+            tab.style.left = `${8 + idx * stepX}px`;
+          } else {
+            const usableH = 516;
+            const tabH = totalParts > 6 ? Math.max(38, Math.floor((usableH - (totalParts - 1) * 6) / totalParts)) : 68;
+            const stepY = totalParts > 1 ? Math.min(76, Math.floor((usableH - tabH) / (totalParts - 1))) : 0;
+            tab.style.width = "";
+            tab.style.height = `${tabH}px`;
+            tab.style.top = `${22 + idx * stepY}px`;
+            tab.style.left = "";
+          }
           tab.style.background = isOpen ? color : "#252532";
           tab.style.borderColor = isOpen ? color : "rgba(255,255,255,0.22)";
           tab.style.color = isOpen ? "#14141a" : (isSealed ? "#fbbf24" : color);
@@ -2882,6 +3325,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
                 const stat = CLOUD_RATING_STATS[ep.id];
                 const rated = RATINGS[ep.id];
                 const bm = BOOKMARKS.has(ep.id);
+                const isRead = READ_EPS.has(ep.id);
                 const isPv = Boolean(ep.isPreview);
                 const pvUnlocked = isPreviewUnlocked(ep);
                 const starHtml = stat && stat.count
@@ -2894,14 +3338,16 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
                   else rightDate = "열람 인가 대기";
                 }
                 return `
-                  <button type="button" class="ep-row ${isPv && !pvUnlocked ? "is-preview-locked" : ""}" data-ep-id="${escapeHtml(ep.id)}">
-                    <span style="display:inline-flex;align-items:center;min-width:0;">
+                  <button type="button" class="ep-row ${isPv && !pvUnlocked ? "is-preview-locked" : ""} ${isRead ? "is-read" : ""}" data-ep-id="${escapeHtml(ep.id)}">
+                    <span style="display:inline-flex;align-items:center;min-width:0;gap:0;">
                       ${bm ? `<span class="ep-bm-dot" style="margin-right:8px;background:${escapeHtml(color)};" title="책갈피"></span>` : ""}
                       ${isPv ? `<span class="ep-pv-badge ${pvUnlocked ? "is-unlocked" : ""}">${pvUnlocked ? "🔓 선공개" : "🔒 선공개"}</span>` : ""}
                       <span class="ep-badge">${escapeHtml(ep.epLabel)}</span>
-                      <span class="ep-name">${escapeHtml(ep.title)}</span>
+                      <span class="ep-name" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(ep.title)}</span>
+                      ${ep.deltaT ? `<span class="ep-dt-badge" style="margin-left:8px;">${escapeHtml(ep.deltaT)}</span>` : ""}
                     </span>
                     <span class="ep-meta-right">
+                      ${isRead ? `<span class="ep-read-badge" title="열람 완료">✓ 읽음</span>` : ""}
                       ${starHtml}
                       <span>${escapeHtml(rightDate)}</span>
                     </span>
@@ -2974,7 +3420,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
     }
 
     function parseInlineMarkup(rawText, options) {
-      const { writerShowTags, mediaMap } = options;
+      const { writerShowTags = false, mediaMap = {} } = options || {};
       const tokens = [];
       const pushToken = (html) => {
         const idx = tokens.length;
@@ -2997,6 +3443,35 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         const anchor = `<span class="scene-anchor-inline scene-trigger" data-scene-trigger="${theme}"></span>`;
         if (writerShowTags) return pushToken(anchor + formatWriterPill("SCENE", theme, ""));
         return pushToken(anchor);
+      });
+
+      // [[REDACT!:hidden text]] (clickable reveal censor bar)
+      work = work.replace(/\[\[REDACT!:([^\]]+)\]\]/g, (_, secret) => {
+        const t = secret.trim();
+        return pushToken(`<span class="redact-bar is-revealable" role="button" tabindex="0" title="클릭하여 검열 해제" aria-label="검열된 문구 (클릭하여 열람)">${escapeHtml(t)}</span>`);
+      });
+
+      // [[REDACT:4]] or [[REDACT:text]] (permanent gapless censor bar)
+      work = work.replace(/\[\[REDACT:([^\]]+)\]\]/g, (_, val) => {
+        const v = val.trim();
+        if (/^\d+$/.test(v)) {
+          const n = Math.min(40, Math.max(1, Number(v)));
+          const filler = "\u3000".repeat(n);
+          return pushToken(`<span class="redact-bar" aria-label="검열됨">${filler}</span>`);
+        }
+        const filler = "\u3000".repeat(Math.min(40, Math.max(2, v.length)));
+        return pushToken(`<span class="redact-bar" aria-label="검열됨">${filler}</span>`);
+      });
+
+      // [[LIP:…살, 아, 라…]] (lip-reading typography)
+      work = work.replace(/\[\[LIP:([^\]]+)\]\]/g, (_, txt) => {
+        const t = txt.trim().replace(/^\[|\]$/g, "");
+        return pushToken(`<span class="lip-read">[${escapeHtml(t)}]</span>`);
+      });
+
+      // [[DT:Δt 0.0s]] (inline delta-t stamp)
+      work = work.replace(/\[\[DT:([^\]]+)\]\]/g, (_, txt) => {
+        return pushToken(`<span class="dt-inline-pill" style="font-family:monospace;font-size:0.86em;font-weight:700;">[${escapeHtml(txt.trim())}]</span>`);
       });
 
       // [[FX:type|text]]
@@ -3026,6 +3501,13 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       });
 
       let escaped = escapeHtml(work);
+
+      // Basic inline text formatting (**bold**, ~~strike~~, __underline__, *italic*)
+      escaped = escaped.replace(/\*\*([^\n*](?:[\s\S]*?[^\n*])?)\*\*/g, "<strong>$1</strong>");
+      escaped = escaped.replace(/~~([^\n~](?:[\s\S]*?[^\n~])?)~~/g, "<del>$1</del>");
+      escaped = escaped.replace(/__([^\n_](?:[\s\S]*?[^\n_])?)__/g, '<span class="txt-u">$1</span>');
+      escaped = escaped.replace(/(^|[^\w*])\*([^\n*](?:[^\n*]*[^\n*\s])?)\*(?!\*)/g, "$1<em>$2</em>");
+
       escaped = escaped.replace(/\u0000T(\d+)\u0000/g, (_, i) => tokens[Number(i)]);
       return escaped;
     }
@@ -3034,29 +3516,71 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       const { writerShowTags = false, mediaMap = {} } = options || {};
       const source = String(text || "");
       const segments = [];
-      const alignBlockRe = /\[\[ALIGN:(left|center|right)\]\]([\s\S]*?)\[\[\/ALIGN\]\]/g;
+      const blockTagRe = /\[\[ALIGN:(left|center|right)\]\]([\s\S]*?)\[\[\/ALIGN\]\]|\[\[DIRECTIVE(?::([^\]]*))?\]\]([\s\S]*?)\[\[\/DIRECTIVE\]\]/g;
       let lastIdx = 0;
       let match;
-      while ((match = alignBlockRe.exec(source)) !== null) {
+      while ((match = blockTagRe.exec(source)) !== null) {
         if (match.index > lastIdx) {
-          segments.push({ align: null, body: source.slice(lastIdx, match.index) });
+          segments.push({ kind: "normal", align: null, body: source.slice(lastIdx, match.index) });
         }
-        segments.push({ align: match[1], body: match[2] });
-        lastIdx = alignBlockRe.lastIndex;
+        if (match[1]) {
+          segments.push({ kind: "normal", align: match[1], body: match[2] });
+        } else {
+          segments.push({ kind: "directive", title: (match[3] || "보도지침").trim(), body: (match[4] || "").trim() });
+        }
+        lastIdx = blockTagRe.lastIndex;
       }
       if (lastIdx < source.length) {
-        segments.push({ align: null, body: source.slice(lastIdx) });
+        segments.push({ kind: "normal", align: null, body: source.slice(lastIdx) });
       }
 
       let pidx = 0;
       const out = [];
       segments.forEach((seg) => {
+        if (seg.kind === "directive") {
+          const curIdx = pidx++;
+          const headHtml = parseInlineMarkup(seg.title, { writerShowTags, mediaMap });
+          const bodyHtml = parseInlineMarkup(seg.body, { writerShowTags, mediaMap });
+          out.push(`<div class="directive-box reader-para" data-pidx="${curIdx}"><div class="directive-head"><span>${headHtml}</span><span class="directive-stamp">보도지침</span></div><div class="directive-body">${bodyHtml}</div></div>`);
+          return;
+        }
+
         const paras = seg.body.split(/\n{2,}/);
         paras.forEach((raw) => {
           const curIdx = pidx++;
           const innerRaw = raw.replace(/^\n+|\n+$/g, "");
           const trimmed = innerRaw.trim();
           if (!trimmed) return;
+
+          // Standalone scene divider (--- or ───)
+          if (/^(?:-{3,}|─{3,})$/.test(trimmed)) {
+            out.push(`<hr class="scene-divider" />`);
+            return;
+          }
+
+          // Standalone single-line [[DIRECTIVE:제목|내용]]
+          const dirInline = trimmed.match(/^\[\[DIRECTIVE:([^|\]]+)\|([\s\S]+)\]\]$/);
+          if (dirInline) {
+            const headHtml = parseInlineMarkup(dirInline[1].trim(), { writerShowTags, mediaMap });
+            const bodyHtml = parseInlineMarkup(dirInline[2].trim(), { writerShowTags, mediaMap });
+            out.push(`<div class="directive-box reader-para" data-pidx="${curIdx}"><div class="directive-head"><span>${headHtml}</span><span class="directive-stamp">보도지침</span></div><div class="directive-body">${bodyHtml}</div></div>`);
+            return;
+          }
+
+          // Standalone [[ARCHIVE:내용]]
+          const arcOnly = trimmed.match(/^\[\[ARCHIVE:([\s\S]+)\]\]$/);
+          if (arcOnly) {
+            const bodyHtml = parseInlineMarkup(arcOnly[1].trim(), { writerShowTags, mediaMap });
+            out.push(`<div class="archive-note-card reader-para" data-pidx="${curIdx}"><span class="archive-note-label">※ 아카이브 주:</span>${bodyHtml}</div>`);
+            return;
+          }
+
+          // Standalone [[DT:...]] mid-chapter shift
+          const dtOnly = trimmed.match(/^\[\[DT:([^\]]+)\]\]$/);
+          if (dtOnly) {
+            out.push(`<div class="dt-inline-stamp"><span class="dt-inline-pill">[${escapeHtml(dtOnly[1].trim())}]</span></div>`);
+            return;
+          }
 
           // Standalone single or multiple BGM/SCENE tags
           const onlyTagRegex = /^(\[\[(?:BGM:[^\]]+|SCENE:(?:dark|light|default))\]\]\s*)+$/;
@@ -3109,6 +3633,16 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
           pop.style.left = `${Math.min(window.innerWidth - 306, Math.max(12, rect.left))}px`;
           pop.style.top = `${Math.min(window.innerHeight - 130, rect.bottom + 8)}px`;
           pop.classList.add("is-open");
+        });
+      });
+      container.querySelectorAll(".redact-bar.is-revealable").forEach((el) => {
+        const toggle = (e) => {
+          e.stopPropagation();
+          el.classList.toggle("is-revealed");
+        };
+        el.addEventListener("click", toggle);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(e); }
         });
       });
     }
@@ -3171,6 +3705,16 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
     const readerSettingsBtn = document.getElementById("reader-settings-btn");
     const readerSettingsPanel = document.getElementById("reader-settings-panel");
 
+    const headerThemeBtn = document.getElementById("header-theme-btn");
+    const headerThemePop = document.getElementById("header-theme-pop");
+
+    headerThemeBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = headerThemePop.classList.toggle("is-open");
+      headerThemeBtn.classList.toggle("is-active", open);
+    });
+    headerThemePop?.addEventListener("click", (e) => e.stopPropagation());
+
     readerSettingsBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
       const open = readerSettingsPanel.classList.toggle("is-open");
@@ -3180,6 +3724,8 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
     document.addEventListener("click", () => {
       readerSettingsPanel?.classList.remove("is-open");
       readerSettingsBtn?.classList.remove("is-active");
+      headerThemePop?.classList.remove("is-open");
+      headerThemeBtn?.classList.remove("is-active");
     });
 
     document.getElementById("rs-size-dec")?.addEventListener("click", () => {
@@ -3251,12 +3797,20 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
     const LAST_READ_KEY = "kwh_last_read";
     let saveReadTimer = null;
 
+    function markEpisodeRead(epId) {
+      if (!epId || READ_EPS.has(epId)) return;
+      READ_EPS.add(epId);
+      writeLS(KEYS.READ_EPS, [...READ_EPS]);
+      renderFolders();
+    }
+
     function saveLastReadProgress() {
       if (!state.currentEpId) return;
       const found = getAllEpisodes(false).find((x) => x.id === state.currentEpId);
       if (!found) return;
       const max = readerScroll.scrollHeight - readerScroll.clientHeight;
-      const pct = max > 0 ? Math.min(100, Math.max(0, Math.round((readerScroll.scrollTop / max) * 100))) : 0;
+      const pct = max > 0 ? Math.min(100, Math.max(0, Math.round((readerScroll.scrollTop / max) * 100))) : 100;
+      if (max <= 120 || pct >= 85) markEpisodeRead(found.id);
       writeLS(LAST_READ_KEY, {
         epId: found.id,
         epLabel: found.epLabel,
@@ -3358,7 +3912,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         const walker = document.createTreeWalker(para, NodeFilter.SHOW_TEXT, null);
         let node;
         while ((node = walker.nextNode())) {
-          if (node.parentElement && node.parentElement.closest(".scene-anchor-inline, .writer-tag-pill, mark.hl-mark")) continue;
+          if (node.parentElement && node.parentElement.closest(".scene-anchor-inline, .writer-tag-pill, mark.hl-mark, .redact-bar")) continue;
           const idx = node.nodeValue.indexOf(target);
           if (idx !== -1) {
             const range = document.createRange();
@@ -3423,6 +3977,16 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       applyReaderTheme("default");
 
       document.getElementById("reader-heading").textContent = `${found.epLabel} · ${found.title}`;
+      const dtStamp = document.getElementById("reader-dt-stamp");
+      if (dtStamp) {
+        if ((found.deltaT || "").trim()) {
+          document.getElementById("reader-dt-ep").textContent = `${found.epLabel} · ${found.title}`;
+          document.getElementById("reader-dt-value").textContent = `[${found.deltaT.trim().replace(/^\[|\]$/g, "")}]`;
+          dtStamp.classList.add("is-visible");
+        } else {
+          dtStamp.classList.remove("is-visible");
+        }
+      }
       const noteCard = document.getElementById("reader-note-card");
       if (found.authorNote) {
         noteCard.style.display = "flex";
@@ -3708,7 +4272,26 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       });
       const memoEntries = Object.entries(READER_MEMOS).filter(([, t]) => t && t.trim());
 
+      const myCol = getMyReaderColor();
+      const myName = getCurrentReaderName();
+      const savedPin = readLS(KEYS.PIN_NICK, { pinned: false, name: "" });
+      const displayNick = (savedPin && savedPin.name) ? savedPin.name : (myName !== "익명" && myName !== "기록자" ? myName : "");
+
       body.innerHTML = `
+        <div class="shelf-reader-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:13px;">내 교환 독서 프로필</strong>
+            <span class="shelf-color-pill" style="border:1px solid ${escapeHtml(myCol)};background:${hexToRgba(myCol, 0.18)};">
+              <span class="reader-color-dot" style="background:${escapeHtml(myCol)};margin-right:0;"></span>
+              <span>고유 대표색 ${escapeHtml(myCol.toUpperCase())}</span>
+            </span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <input id="shelf-reader-name-in" class="field" value="${escapeHtml(displayNick)}" placeholder="교환 독서 표시 이름 (예: 민수)" style="flex:1;min-width:150px;" autocomplete="off" />
+            <button type="button" id="shelf-reader-name-save" class="chip-btn is-active">이름 저장</button>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);line-height:1.45;">※ 배정된 대표색은 다른 열람자와 겹치지 않으며, 형광펜·밑줄 주석·열람 기록·메모가 교환 독서 합본 PDF에 이 색으로 수록됩니다.</div>
+        </div>
         <div><strong>책갈피한 파일 (${eps.length})</strong></div>
         ${eps.length
           ? eps.map((ep) => {
@@ -3728,6 +4311,20 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
             }).join("")
           : `<div style="font-size:12.5px;color:var(--muted);">작성한 열람자 메모가 없습니다.</div>`}
       `;
+      const shelfNameBtn = document.getElementById("shelf-reader-name-save");
+      const shelfNameIn = document.getElementById("shelf-reader-name-in");
+      shelfNameBtn?.addEventListener("click", () => {
+        const nextName = (shelfNameIn ? shelfNameIn.value.trim() : "").slice(0, 24);
+        writeLS(KEYS.PIN_NICK, { pinned: Boolean(nextName), name: nextName });
+        const cmtAuth = document.getElementById("cmt-author-input");
+        const cmtPin = document.getElementById("cmt-pin-nick");
+        if (cmtAuth) cmtAuth.value = nextName;
+        if (cmtPin) cmtPin.checked = Boolean(nextName);
+        if (nextName && window.KWH_CLOUD && window.KWH_CLOUD.updateReaderName) {
+          window.KWH_CLOUD.updateReaderName(nextName).catch(() => {});
+        }
+        showUnlockToast("열람자 이름 저장", nextName ? `'${nextName}'(으)로 설정되었습니다.` : "익명으로 설정되었습니다.");
+      });
       body.querySelectorAll("[data-shelf-ep]").forEach((btn) => {
         btn.addEventListener("click", () => {
           document.getElementById("shelf-modal").classList.remove("is-open");
@@ -3735,6 +4332,17 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         });
       });
     }
+
+    function openNoticeModal() {
+      const box = document.getElementById("notice-modal-body");
+      if (box) box.textContent = SITE_NOTICE || DEFAULT_NOTICE;
+      document.getElementById("notice-modal")?.classList.add("is-open");
+    }
+    document.getElementById("open-notice-btn")?.addEventListener("click", openNoticeModal);
+    document.getElementById("notice-close-btn")?.addEventListener("click", () => document.getElementById("notice-modal")?.classList.remove("is-open"));
+    document.getElementById("notice-modal")?.addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) e.currentTarget.classList.remove("is-open");
+    });
     document.getElementById("open-shelf-btn").addEventListener("click", () => { renderShelf(); document.getElementById("shelf-modal").classList.add("is-open"); });
     document.getElementById("shelf-close-btn").addEventListener("click", () => document.getElementById("shelf-modal").classList.remove("is-open"));
     document.getElementById("reader-hl-btn").addEventListener("click", (e) => {
@@ -4105,7 +4713,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
     document.getElementById("open-lore-btn").addEventListener("click", () => { renderLore(); document.getElementById("lore-modal").classList.add("is-open"); });
     document.getElementById("lore-close-btn").addEventListener("click", () => document.getElementById("lore-modal").classList.remove("is-open"));
 
-    /* ==================== WRITER STUDIO (PIN 062305) ==================== */
+    /* ==================== WRITER STUDIO ==================== */
     document.getElementById("open-writer-btn").addEventListener("click", () => {
       if (isWriterAuthed) {
         openWriterStudio();
@@ -4120,18 +4728,19 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       document.getElementById("pin-input").value = "";
       document.getElementById("pin-modal").classList.remove("is-open");
     });
-    function submitPin() {
-  const pinInput = document.getElementById("pin-input");
-  if (pinInput.value === WRITER_PIN) {
-    pinInput.value = "";
-    isWriterAuthed = true;
-    try { sessionStorage.setItem("kwh_writer_auth", "1"); } catch {}
-    document.getElementById("pin-modal").classList.remove("is-open");
-    openWriterStudio();
-  } else {
-    document.getElementById("pin-err").textContent = "비밀번호가 올바르지 않습니다.";
-  }
-}
+    async function submitPin() {
+      const pinInput = document.getElementById("pin-input");
+      const hashed = await sha256Hex(pinInput.value);
+      if (hashed === WRITER_PIN_HASH) {
+        pinInput.value = "";
+        isWriterAuthed = true;
+        try { sessionStorage.setItem("kwh_writer_auth", "1"); } catch {}
+        document.getElementById("pin-modal").classList.remove("is-open");
+        openWriterStudio();
+      } else {
+        document.getElementById("pin-err").textContent = "비밀번호가 올바르지 않습니다.";
+      }
+    }
     document.getElementById("pin-submit-btn").addEventListener("click", submitPin);
     document.getElementById("pin-input").addEventListener("keydown", (e) => {
       if (e.key === "Enter") { e.preventDefault(); submitPin(); }
@@ -4143,6 +4752,8 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       renderTypos();
       renderWriterMemos();
       renderWriterLoreLists();
+      const noticeTa = document.getElementById("writer-notice-ta");
+      if (noticeTa) noticeTa.value = SITE_NOTICE || DEFAULT_NOTICE;
       const draft = localStorage.getItem(KEYS.DRAFT) || "";
       if (!writerTa.value && draft) writerTa.value = draft;
       updateWriterCount();
@@ -4170,6 +4781,17 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       tBtn.classList.toggle("is-active", state.writerPreviewShowTags);
       tBtn.textContent = state.writerPreviewShowTags ? "기록자 전용 연출 태그 보기 ON" : "기록자 전용 연출 태그 보기 OFF (독자 화면)";
       document.getElementById("wp-heading").textContent = writerTitleInput.value.trim() ? `미리보기 · ${writerTitleInput.value.trim()}` : "미리보기";
+      const wpDt = document.getElementById("wp-dt-stamp");
+      const dtVal = document.getElementById("writer-delta-t")?.value.trim() || "";
+      if (wpDt) {
+        if (dtVal) {
+          document.getElementById("wp-dt-ep").textContent = `${writerEpLabel.value.trim() || "FILE"} · ${writerTitleInput.value.trim() || "제목 없음"}`;
+          document.getElementById("wp-dt-value").textContent = `[${dtVal.replace(/^\[|\]$/g, "")}]`;
+          wpDt.classList.add("is-visible");
+        } else {
+          wpDt.classList.remove("is-visible");
+        }
+      }
       evaluateScrollTriggers(wpScroll, wpContent, true);
     }
 
@@ -4259,6 +4881,83 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         updateWriterCount();
         document.getElementById("pop-align")?.classList.remove("is-open");
       });
+    });
+    function wrapWriterSelection(prefix, suffix, placeholder) {
+      const start = writerTa.selectionStart ?? writerTa.value.length;
+      const end = writerTa.selectionEnd ?? writerTa.value.length;
+      const selected = writerTa.value.slice(start, end);
+      const inner = selected || placeholder;
+      const wrapped = `${prefix}${inner}${suffix}`;
+      writerTa.value = writerTa.value.slice(0, start) + wrapped + writerTa.value.slice(end);
+      writerTa.focus();
+      if (!selected) {
+        writerTa.setSelectionRange(start + prefix.length, start + prefix.length + inner.length);
+      } else {
+        writerTa.setSelectionRange(start + wrapped.length, start + wrapped.length);
+      }
+      updateWriterCount();
+    }
+
+    document.querySelectorAll("[data-fmt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const f = btn.dataset.fmt;
+        if (f === "bold") wrapWriterSelection("**", "**", "굵은 문구");
+        else if (f === "italic") wrapWriterSelection("*", "*", "기울임 문구");
+        else if (f === "strike") wrapWriterSelection("~~", "~~", "취소선 문구");
+        else if (f === "under") wrapWriterSelection("__", "__", "밑줄 문구");
+      });
+    });
+
+    document.getElementById("kwh-redact-btn")?.addEventListener("click", () => {
+      wrapWriterSelection("[[REDACT:", "]]", "검열구간");
+      document.getElementById("pop-kwh")?.classList.remove("is-open");
+    });
+    document.getElementById("kwh-redact-rev-btn")?.addEventListener("click", () => {
+      wrapWriterSelection("[[REDACT!:", "]]", "클릭 시 해독될 텍스트");
+      document.getElementById("pop-kwh")?.classList.remove("is-open");
+    });
+    document.getElementById("kwh-lip-btn")?.addEventListener("click", () => {
+      wrapWriterSelection("[[LIP:", "]]", "…살, 아, 라…");
+      document.getElementById("pop-kwh")?.classList.remove("is-open");
+    });
+    document.getElementById("kwh-hr-btn")?.addEventListener("click", () => {
+      insertAtCursor("\n\n---\n\n");
+      document.getElementById("pop-kwh")?.classList.remove("is-open");
+    });
+    document.getElementById("kwh-dt-insert-btn")?.addEventListener("click", () => {
+      const inp = document.getElementById("kwh-dt-in");
+      const val = (inp ? inp.value.trim() : "") || "Δt 0.0s";
+      insertAtCursor(`\n\n[[DT:${val}]]\n\n`);
+      if (inp) inp.value = "";
+      document.getElementById("pop-kwh")?.classList.remove("is-open");
+    });
+    document.getElementById("kwh-dir-insert-btn")?.addEventListener("click", () => {
+      const inp = document.getElementById("kwh-dir-title");
+      const title = (inp ? inp.value.trim() : "") || "보도지침 제1호";
+      insertAtCursor(`\n\n[[DIRECTIVE:${title}]]\n1. 사건 원인은 '단순 사고'로 통일할 것.\n2. 관련 인명 및 [[REDACT:4]] 사항은 전면 삭제할 것.\n[[/DIRECTIVE]]\n\n`);
+      if (inp) inp.value = "";
+      document.getElementById("pop-kwh")?.classList.remove("is-open");
+    });
+    document.getElementById("kwh-arc-insert-btn")?.addEventListener("click", () => {
+      const inp = document.getElementById("kwh-arc-in");
+      const txt = (inp ? inp.value.trim() : "") || "해당 문건 원본은 1981년 9월 비공개 소각 처리되었다.";
+      insertAtCursor(`\n\n[[ARCHIVE:${txt}]]\n\n`);
+      if (inp) inp.value = "";
+      document.getElementById("pop-kwh")?.classList.remove("is-open");
+    });
+
+    document.getElementById("writer-notice-save-btn")?.addEventListener("click", () => {
+      const ta = document.getElementById("writer-notice-ta");
+      SITE_NOTICE = (ta ? ta.value.trim() : "") || DEFAULT_NOTICE;
+      writeLS(KEYS.NOTICE, SITE_NOTICE);
+      flashWriterStatus("조사 안내(공지)가 저장되었습니다. [사이트에 바로 공개]로 반영하세요.");
+    });
+    document.getElementById("writer-notice-reset-btn")?.addEventListener("click", () => {
+      const ta = document.getElementById("writer-notice-ta");
+      if (ta) ta.value = DEFAULT_NOTICE;
+      SITE_NOTICE = DEFAULT_NOTICE;
+      writeLS(KEYS.NOTICE, SITE_NOTICE);
+      flashWriterStatus("기본 안내문으로 복원되었습니다.");
     });
 
     document.getElementById("bgm-url-insert-btn").addEventListener("click", () => {
@@ -4355,6 +5054,8 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       editingEpId = null;
       draftMedia = {};
       writerEpLabel.value = "";
+      const dtIn = document.getElementById("writer-delta-t");
+      if (dtIn) dtIn.value = "";
       writerTitleInput.value = "";
       writerNoteInput.value = "";
       writerTa.value = "";
@@ -4515,7 +5216,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
 포함된 파일 ${epIds.length}개와 DB의 댓글·별점·메모·밑줄 기록도 함께 삭제됩니다.
 삭제 후 [사이트에 바로 공개]를 눌러야 독자 화면(data.js)에서도 사라집니다.`)) return;
           PARTS = PARTS.filter((p) => p.id !== part.id);
-          PARTS.forEach((p, idx) => { p.num = String(idx + 1).padStart(2, "0"); });
+          PARTS.forEach((p, idx) => { p.num = String(idx).padStart(2, "0"); });
           if (editingPartId === part.id) resetPartForm();
           if (epIds.includes(editingEpId)) resetWriterForm();
           persistPartsState();
@@ -4535,7 +5236,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       enableLongPressSort(colorBox, ".sort-item", (fromIdx, toIdx) => {
         const [moved] = PARTS.splice(fromIdx, 1);
         PARTS.splice(toIdx, 0, moved);
-        PARTS.forEach((p, idx) => { p.num = String(idx + 1).padStart(2, "0"); });
+        PARTS.forEach((p, idx) => { p.num = String(idx).padStart(2, "0"); });
         persistPartsState();
         renderFolders();
         populateWriterParts();
@@ -4575,6 +5276,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       const ep = {
         id: editingEpId || `${targetPart.id}-e-${Date.now()}`,
         epLabel: writerEpLabel.value.trim() || `FILE ${String(targetPart.episodes.length + 1).padStart(2, "0")}`,
+        deltaT: (document.getElementById("writer-delta-t")?.value || "").trim(),
         title,
         date: new Date().toISOString().slice(0, 10),
         align: writerAlign,
@@ -4706,6 +5408,8 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         draftMedia = { ...(found.media || {}) };
         writerPartSelect.value = found.part.id;
         writerEpLabel.value = found.epLabel || "";
+        const dtIn = document.getElementById("writer-delta-t");
+        if (dtIn) dtIn.value = found.deltaT || "";
         writerTitleInput.value = found.title || "";
         writerNoteInput.value = found.authorNote || "";
         writerTa.value = found.text || "";
@@ -4807,11 +5511,11 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         return;
       }
 
-      const num = String(PARTS.length + 1).padStart(2, "0");
+      const num = String(PARTS.length).padStart(2, "0");
       const np = {
         id: `kwh-p-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
         num,
-        tag: tag || `${PARTS.length + 1}부`,
+        tag: tag || (PARTS.length === 0 ? "PROLOGUE" : `${PARTS.length}부`),
         title,
         desc: desc || "새로 추가된 조사철입니다.",
         color,
@@ -4860,6 +5564,8 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       draftMedia = { ...(target.media || {}) };
       writerPartSelect.value = target.part.id;
       writerEpLabel.value = target.epLabel || "";
+      const dtIn = document.getElementById("writer-delta-t");
+      if (dtIn) dtIn.value = target.deltaT || "";
       writerTitleInput.value = target.title || "";
       writerNoteInput.value = target.authorNote || "";
       writerTa.value = target.text || "";
@@ -5307,6 +6013,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
                 pubEps.push({
                   id: ep.id,
                   epLabel: ep.epLabel,
+                  deltaT: ep.deltaT || "",
                   title: ep.title,
                   date: ep.date,
                   align: ep.align,
@@ -5324,6 +6031,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
                 pubEps.push({
                   id: ep.id,
                   epLabel: ep.epLabel,
+                  deltaT: ep.deltaT || "",
                   title: ep.title,
                   date: ep.date,
                   align: ep.align,
@@ -5349,7 +6057,8 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
           parts: publicParts,
           wiki: WIKI_LIST.filter((w) => w.public !== false),
           chars: CHAR_LIST.filter((c) => c.public !== false),
-          rels: REL_LIST.filter((r) => r.public !== false)
+          rels: REL_LIST.filter((r) => r.public !== false),
+          notice: SITE_NOTICE || DEFAULT_NOTICE
         };
         const content = `window.SITE_DATA = ${JSON.stringify(publicData, null, 2)};\n`;
         const apiUrl = `https://api.github.com/repos/${GH_REPO}/contents/${GH_FILE}`;
@@ -5406,6 +6115,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         deletedEps: readLS(KEYS.DELETED_EPS, []),
         typos: readLS(KEYS.TYPOS, []),
         memos: readLS(KEYS.MEMOS, []),
+        notice: SITE_NOTICE || DEFAULT_NOTICE,
         draft: localStorage.getItem(KEYS.DRAFT) || ""
       };
       const stamp = new Date().toISOString().slice(0, 10);
@@ -5439,9 +6149,14 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
           if (Array.isArray(data.rels)) writeLS(KEYS.RELS, data.rels);
           if (Array.isArray(data.typos)) writeLS(KEYS.TYPOS, data.typos);
           if (Array.isArray(data.memos)) writeLS(KEYS.MEMOS, data.memos);
+          if (typeof data.notice === "string" && data.notice.trim()) {
+            SITE_NOTICE = data.notice;
+            writeLS(KEYS.NOTICE, SITE_NOTICE);
+          }
           if (typeof data.draft === "string") localStorage.setItem(KEYS.DRAFT, data.draft);
 
           PARTS = JSON.parse(JSON.stringify(data.parts));
+          PARTS.forEach((p, idx) => { p.num = String(idx).padStart(2, "0"); });
           WIKI_LIST = Array.isArray(data.wiki) ? data.wiki : WIKI_LIST;
           CHAR_LIST = Array.isArray(data.chars) ? data.chars : CHAR_LIST;
           REL_LIST = Array.isArray(data.rels) ? data.rels : REL_LIST;
@@ -5684,7 +6399,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         const walker = document.createTreeWalker(para, NodeFilter.SHOW_TEXT, null);
         let node;
         while ((node = walker.nextNode())) {
-          if (node.parentElement && node.parentElement.closest(".scene-anchor-inline, .pdf-hl-num")) continue;
+          if (node.parentElement && node.parentElement.closest(".scene-anchor-inline, .pdf-hl-num, .redact-bar")) continue;
           const pos = node.nodeValue.indexOf(target);
           if (pos !== -1) {
             try {
@@ -5855,7 +6570,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
           <article class="pdf-chapter">
             <header class="pdf-ch-head" style="border-left:4px solid ${escapeHtml(partColor)};background:${hexToRgba(partColor, 0.08)};">
               <div class="pdf-ch-part" style="color:${escapeHtml(partColor)};">${escapeHtml(ep.part.tag || `${ep.part.num}부`)} · ${escapeHtml(ep.part.title)}</div>
-              <h2 class="pdf-ch-title"><span class="pdf-ch-label">${escapeHtml(ep.epLabel)}</span> ${escapeHtml(ep.title)}</h2>
+              <h2 class="pdf-ch-title"><span class="pdf-ch-label">${escapeHtml(ep.epLabel)}</span> ${escapeHtml(ep.title)}${ep.deltaT ? ` <span class="pdf-dt-badge">[${escapeHtml(ep.deltaT.replace(/^\[|\]$/g, ""))}]</span>` : ""}</h2>
               ${ep.date ? `<div class="pdf-ch-date">${escapeHtml(ep.date)}</div>` : ""}
             </header>
             <section class="pdf-prose" style="text-align:${escapeHtml(ep.align || "left")};">${bodyHtml}</section>
@@ -5935,6 +6650,19 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
   .ex-time { font-size: 7.8pt; color: #777; margin-left: auto; }
   .ex-rating-chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .ex-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 8.5pt; padding: 2px 8px; border-radius: 999px; border: 1px solid #ccc; }
+  .pdf-dt-badge { font-family: "Noto Sans KR", monospace; font-size: 8.5pt; font-weight: 700; color: #444; padding: 1px 6px; border: 1px solid #bbb; border-radius: 3px; vertical-align: middle; }
+  .redact-bar { display: inline-block; background: #141311 !important; color: transparent !important; border-radius: 2px; padding: 0 3px; margin: 0 1px; line-height: 1.15; }
+  .directive-box { margin: 14px 0; padding: 11px 14px; border: 1px solid #aaa; border-left: 4px solid #b91c1c; border-radius: 4px; background: #f8f7f4; font-family: "Noto Sans KR", sans-serif; font-size: 8.8pt; line-height: 1.65; break-inside: avoid; }
+  .directive-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px dashed #bbb; font-weight: 700; }
+  .directive-stamp { font-size: 7.5pt; font-weight: 800; color: #b91c1c; border: 1px solid #b91c1c; padding: 1px 5px; border-radius: 2px; }
+  .directive-body { white-space: pre-wrap; }
+  .archive-note-card { margin: 12px 0; padding: 9px 12px; border: 1px dashed #999; border-radius: 4px; background: #faf9f6; font-family: "Noto Sans KR", sans-serif; font-size: 8.4pt; color: #444; line-height: 1.6; white-space: pre-wrap; break-inside: avoid; }
+  .archive-note-label { font-weight: 700; color: #1a1917; margin-right: 5px; }
+  .lip-read { font-family: "Noto Sans KR", sans-serif; font-weight: 600; letter-spacing: 0.12em; background: #f1f0ec; border: 1px solid #ccc; border-radius: 3px; padding: 0 5px; font-size: 9.2pt; }
+  .dt-inline-stamp { text-align: center; margin: 16px 0; font-family: "Noto Sans KR", monospace; font-size: 8.8pt; font-weight: 700; color: #333; }
+  .dt-inline-pill { padding: 2px 9px; border: 1px solid #999; border-radius: 3px; background: #f5f4f0; }
+  .txt-u { text-decoration: underline; text-underline-offset: 2px; }
+  .scene-divider { border: none; border-top: 1px solid #aaa; width: 42%; margin: 18px auto; }
 </style>
 </head>
 <body>
@@ -6068,7 +6796,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
     renderFolders();
     document.getElementById("sync-server-btn")?.addEventListener("click", () => {
       if (!confirm("현재 브라우저의 로컬 원고·관련 기록 캐시를 비우고 서버(data.js) 최신 공개본으로 맞출까요?\n※ 아직 공개하지 않은 퇴고 글이 있다면 먼저 전체 백업(.json)을 저장하세요.")) return;
-      [KEYS.PARTS_STATE, KEYS.CUSTOM_PARTS, KEYS.CUSTOM_EPS, KEYS.DELETED_EPS, KEYS.PART_COLORS, KEYS.WIKI, KEYS.CHARS, KEYS.RELS].forEach((k) => {
+      [KEYS.PARTS_STATE, KEYS.CUSTOM_PARTS, KEYS.CUSTOM_EPS, KEYS.DELETED_EPS, KEYS.PART_COLORS, KEYS.WIKI, KEYS.CHARS, KEYS.RELS, KEYS.NOTICE].forEach((k) => {
         try { localStorage.removeItem(k); } catch {}
       });
       location.reload();

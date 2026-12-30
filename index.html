@@ -2912,6 +2912,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       }
       state.currentEpId = found.id;
       state.currentMedia = found.media || {};
+      state.currentText = found.text || "";
       pendingSelection = null;
       document.getElementById("hl-bar").classList.remove("is-open");
       document.getElementById("fn-popover").classList.remove("is-open");
@@ -2969,7 +2970,18 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
 
       const nextHash = `#ep=${encodeURIComponent(found.id)}`;
       if (!opts.fromHash && location.hash !== nextHash) {
-        try { history.pushState({ epId: found.id }, "", nextHash); } catch {}
+        const alreadyInReader = readerOverlay.classList.contains("is-open") || location.hash.startsWith("#ep=");
+        try {
+          if (alreadyInReader) {
+            history.replaceState(
+              { epId: found.id, pushedFromArchive: Boolean(history.state && history.state.pushedFromArchive) },
+              "",
+              nextHash
+            );
+          } else {
+            history.pushState({ epId: found.id, pushedFromArchive: true }, "", nextHash);
+          }
+        } catch {}
       }
 
       readerOverlay.classList.add("is-open");
@@ -3000,19 +3012,27 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       state.modalRating = 0;
       const paint = (val) => {
         state.modalRating = val;
-        document.getElementById("next-rate-label").textContent = val ? `${val}점 선택됨` : "";
+        const lbl = document.getElementById("next-rate-label");
+        if (lbl) {
+          lbl.style.color = "";
+          lbl.textContent = val ? `${val}점 선택됨` : "";
+        }
         renderStarRow("next-rate-stars", val, paint);
       };
       paint(0);
       document.getElementById("next-rate-modal").classList.add("is-open");
     });
-    document.getElementById("next-rate-close").addEventListener("click", () => document.getElementById("next-rate-modal").classList.remove("is-open"));
-    document.getElementById("next-rate-skip-btn").addEventListener("click", () => {
-      document.getElementById("next-rate-modal").classList.remove("is-open");
-      if (state.pendingNextEpId) openEpisode(state.pendingNextEpId);
-    });
+
     document.getElementById("next-rate-go-btn").addEventListener("click", () => {
-      if (state.currentEpId && state.modalRating > 0) {
+      if (!state.modalRating) {
+        const lbl = document.getElementById("next-rate-label");
+        if (lbl) {
+          lbl.style.color = "#fca5a5";
+          lbl.textContent = "별점을 먼저 선택해 주세요.";
+        }
+        return;
+      }
+      if (state.currentEpId) {
         RATINGS[state.currentEpId] = state.modalRating;
         writeLS(KEYS.RATINGS, RATINGS);
         if (window.KWH_CLOUD) window.KWH_CLOUD.setRating(state.currentEpId, state.modalRating);
@@ -3056,6 +3076,20 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
     readerContent.addEventListener("mouseup", captureTextSelection);
     readerContent.addEventListener("touchend", () => setTimeout(captureTextSelection, 80));
 
+    function rerenderCurrentReaderBody(epId) {
+      let found = getAllEpisodes(true).find((x) => x.id === epId);
+      if (!found) return;
+      if (found.isPreview && UNLOCKED_PREVIEWS[found.id]) {
+        const dec = UNLOCKED_PREVIEWS[found.id];
+        found = { ...found, text: dec.text, authorNote: dec.authorNote, media: dec.media };
+      }
+      const textToRender = found.text || state.currentText || "";
+      readerContent.innerHTML = renderBlocks(textToRender, { writerShowTags: false, mediaMap: state.currentMedia });
+      applyHighlightsToContainer(readerContent, epId);
+      bindFootnotes(readerContent);
+      if (typeof observeKeywordUnlocks === "function") observeKeywordUnlocks();
+    }
+
     document.getElementById("hl-save-btn").addEventListener("click", () => {
       if (!pendingSelection || !state.currentEpId) return;
       const memo = document.getElementById("hl-memo-input").value.trim();
@@ -3067,12 +3101,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       pendingSelection = null;
       window.getSelection()?.removeAllRanges();
       document.getElementById("hl-bar").classList.remove("is-open");
-      const found = getAllEpisodes(true).find((x) => x.id === state.currentEpId);
-      if (found) {
-        readerContent.innerHTML = renderBlocks(found.text || "", { writerShowTags: false, mediaMap: state.currentMedia });
-        applyHighlightsToContainer(readerContent, found.id);
-        bindFootnotes(readerContent);
-      }
+      rerenderCurrentReaderBody(state.currentEpId);
     });
     document.getElementById("hl-cancel-btn").addEventListener("click", () => {
       pendingSelection = null;
@@ -3101,12 +3130,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
           const all = readLS(KEYS.HLS, {});
           all[epId] = (all[epId] || []).filter((item) => item && item.id !== btn.dataset.hlDel);
           writeLS(KEYS.HLS, all);
-          const found = getAllEpisodes(true).find((x) => x.id === epId);
-          if (found) {
-            readerContent.innerHTML = renderBlocks(found.text || "", { writerShowTags: false, mediaMap: state.currentMedia });
-            applyHighlightsToContainer(readerContent, epId);
-            bindFootnotes(readerContent);
-          }
+          rerenderCurrentReaderBody(epId);
           openMemoModal();
         });
       });
@@ -3162,6 +3186,11 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
     document.getElementById("memo-close-btn").addEventListener("click", () => document.getElementById("memo-modal").classList.remove("is-open"));
     function closeReader(fromHash) {
       saveLastReadProgress();
+      const curEp = state.currentEpId ? getAllEpisodes(true).find((x) => x.id === state.currentEpId) : null;
+      if (curEp && state.openPartId !== curEp.part.id) {
+        state.openPartId = curEp.part.id;
+        renderFolders();
+      }
       document.getElementById("hl-bar").classList.remove("is-open");
       document.getElementById("fn-popover").classList.remove("is-open");
       readerSettingsPanel?.classList.remove("is-open");
@@ -3172,8 +3201,9 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       if (unsubComments) { unsubComments(); unsubComments = null; }
       if (unlockObserver) unlockObserver.disconnect();
       if (!fromHash && location.hash.startsWith("#ep=")) {
-        if (history.state && history.state.epId) history.back();
-        else {
+        if (history.state && history.state.pushedFromArchive) {
+          history.back();
+        } else {
           try { history.replaceState(null, "", location.pathname + location.search); } catch {}
         }
       }

@@ -36,20 +36,11 @@ window.SITE_DATA = {
           "title": "미리보기 확인용",
           "date": "2026-12-30",
           "align": "left",
+          "authorNote": "3",
           "isDraft": false,
-          "isPreview": true,
-          "releaseAt": "2026-12-31T07:00",
-          "previewQuestion": "주인공 동생의 이름은?",
-          "previewHint": "ㅈㅁㅎ",
-          "previewEnc": {
-            "v": 1,
-            "salt": "3Je3CIF9u3LseIKlyHAhdw==",
-            "iv": "p7FqR224xQm+PPgy",
-            "data": "59euk6F9xhh5YZG94Xm5BXu9FYoEVcpi/aJ9Q9ZrbjszRABjpun/JVzekRroOl1WJtCIrZJ7AP0="
-          },
-          "text": "",
-          "authorNote": "",
-          "media": {}
+          "isPreview": false,
+          "media": {},
+          "text": "3"
         },
         {
           "id": "kwh-p1-e-1798628276454",
@@ -112,9 +103,9 @@ window.SITE_DATA = {
           "previewHint": "",
           "previewEnc": {
             "v": 1,
-            "salt": "aq2EAeikOoEBEahee3SRew==",
-            "iv": "IqhOa65TzvWMFkPC",
-            "data": "HWu65yF6qCxu4mox6S6Z0+sXy2Vwo//UP1n64mCaPqEum0DUXTPId837vzAGl1UH8s51x5obKc8="
+            "salt": "7LbmgXmxruVAevdpAkVg9Q==",
+            "iv": "uVfXmMPyaq57phmr",
+            "data": "dxive4acGvmrJwM445VhEPFJUQJ/S/FX4+8w6yKobQX3F4DcPdCqghEfMFAncaxpS0aeBHxWGaM="
           },
           "text": "",
           "authorNote": "",
@@ -147,6 +138,15 @@ window.SITE_DATA = {
       "title": "미련한 남자",
       "desc": "어떤 말은 끝내 번역되지 못한 채 계절 속에 남는다. 국가가 지우려 했던 그해 여름의 끝에서, 긁어 새긴 메아리가 돌아온다.",
       "color": "#b7a162",
+      "episodes": []
+    },
+    {
+      "id": "kwh-p-1798628516776",
+      "num": "05",
+      "tag": "5부",
+      "title": "[00] Prologue",
+      "desc": "새로 추가된 조사철입니다.",
+      "color": "#1e1e1e",
       "episodes": []
     }
   ],

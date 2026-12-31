@@ -4,17 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kilroy Was Here</title>
-  <meta name="description" content="“국가는 지웠으나, 우리는 거기 있었다.” — 비공개 조사철 제1981-08호 열람 아카이브" />
+  <meta name="description" content="“국가는 지웠으나, 우리는 거기 있었다.” — 비공개 조사철 제1981-08호 열람실" />
   <meta name="theme-color" content="#101016" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101016' stroke='%2344445a' stroke-width='2'/%3E%3Cpath d='M16 18h14l4 6h14v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18z' fill='%2321212c' stroke='%23e8e8ee' stroke-width='2.2'/%3E%3Ccircle cx='32' cy='38' r='4.5' fill='%23e8e8ee'/%3E%3C/svg%3E" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Kilroy Was Here" />
   <meta property="og:title" content="Kilroy Was Here — 비공개 조사철 제1981-08호" />
-  <meta property="og:description" content="“국가는 지웠으나, 우리는 거기 있었다.” — 비공개 조사철 열람 아카이브" />
+  <meta property="og:description" content="“국가는 지웠으나, 우리는 거기 있었다.” — 비공개 조사철 열람실" />
   <meta property="og:url" content="https://pizzaeone.github.io/" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Kilroy Was Here — 비공개 조사철 제1981-08호" />
-  <meta name="twitter:description" content="“국가는 지웠으나, 우리는 거기 있었다.” — 비공개 조사철 열람 아카이브" />
+  <meta name="twitter:description" content="“국가는 지웠으나, 우리는 거기 있었다.” — 비공개 조사철 열람실" />
   <!-- 썸네일 이미지 준비 후 저장소 최상단에 og-image.png(1200×630)를 올리고 아래 두 줄의 주석을 푸세요. (twitter:card도 summary_large_image로 변경)
   <meta property="og:image" content="https://pizzaeone.github.io/og-image.png" />
   <meta name="twitter:image" content="https://pizzaeone.github.io/og-image.png" />
@@ -1834,7 +1834,7 @@
         <span class="brand-dot" style="background:#f4f4f8;box-shadow:0 0 10px rgba(255,255,255,0.65);"></span>
         <span>KILROY WAS HERE</span>
       </div>
-      <p class="site-gate-desc">비공개 조사철 열람 아카이브입니다.<br />접속을 위해 부여받은 인가 코드를 입력하세요.</p>
+      <p class="site-gate-desc">비공개 조사철 열람실입니다.<br />접속을 위해 부여받은 인가 코드를 입력하세요.</p>
       <input id="site-gate-input" class="site-gate-input" type="password" inputmode="numeric" placeholder="인가 코드 입력" autocomplete="one-time-code" />
       <div id="site-gate-err" class="site-gate-err"></div>
       <button type="button" id="site-gate-btn" class="site-gate-submit">열람 인가 확인</button>
@@ -2007,9 +2007,9 @@
           <div class="reader-footer-card">
             <div class="reader-footer-title">
               <span><span class="reader-color-dot my-reader-color-dot"></span>열람자 메모</span>
-              <span id="reader-private-memo-status" class="reader-muted">자동 저장 · 교환 독서 기록</span>
+              <span id="reader-private-memo-status" class="reader-muted">자동 저장 · 독서 기록</span>
             </div>
-            <textarea id="reader-private-memo" rows="3" placeholder="이 파일을 읽으며 떠오른 단서나 감상을 기록하세요. (작가의 교환 독서 합본 아카이브에 내 고유 색으로 함께 수록됩니다)"></textarea>
+            <textarea id="reader-private-memo" rows="3" placeholder="이 파일을 읽으며 떠오른 단서나 감상을 기록하세요. (확장판에 내 고유 색으로 함께 수록됩니다)"></textarea>
           </div>
 
           <!-- 6. Error / Typo Report (strictly BELOW comments) -->
@@ -2396,7 +2396,7 @@
             <details class="writer-acc">
               <summary><span>조사 안내 (공지) 편집</span></summary>
               <div class="writer-acc-body">
-                <textarea id="writer-notice-ta" class="field" rows="5" placeholder="독자에게 보여줄 연재 안내 · 퀴즈 · 교환 독서 공지를 입력하세요..."></textarea>
+                <textarea id="writer-notice-ta" class="field" rows="5" placeholder="독자에게 보여줄 연재 안내 · 퀴즈 · 확장판 안내 공지를 입력하세요..."></textarea>
                 <div style="display:flex;gap:6px;justify-content:flex-end;">
                   <button type="button" id="writer-notice-reset-btn" class="chip-btn">기본 안내문</button>
                   <button type="button" id="writer-notice-save-btn" class="chip-btn is-active">공지 저장</button>
@@ -2414,7 +2414,7 @@
                 </div>
                 <hr style="border:none;border-top:1px solid var(--line);margin:4px 0;" />
                 <button type="button" id="sync-server-btn" class="chip-btn" style="width:100%;">🔄 서버 최신 원고로 맞추기</button>
-                <button type="button" id="open-pdf-export-btn" class="chip-btn" style="width:100%;border-color:rgba(96,165,250,0.55);color:#93c5fd;font-weight:700;">📚 교환 독서 합본 PDF 내보내기</button>
+                <button type="button" id="open-pdf-export-btn" class="chip-btn" style="width:100%;border-color:rgba(96,165,250,0.55);color:#93c5fd;font-weight:700;">📚 확장판 PDF 내보내기</button>
                 <button type="button" id="export-backup-btn" class="chip-btn" style="width:100%;">💾 전체 백업 저장 (.json)</button>
                 <label class="chip-btn" style="width:100%;cursor:pointer;">
                   📂 백업 불러오기 (.json)
@@ -2528,7 +2528,7 @@
   <div id="pdf-export-modal" class="modal-backdrop" style="z-index:85;">
     <div class="modal-card" style="max-width:760px;">
       <div class="modal-head">
-        <strong>📚 교환 독서 합본 PDF 내보내기</strong>
+        <strong>📚 확장판 PDF 내보내기</strong>
         <button type="button" id="pdf-export-close-btn" class="chip-btn">닫기</button>
       </div>
       <div class="modal-body">
@@ -2559,7 +2559,7 @@
           <div style="display:flex;flex-direction:column;gap:6px;">
             <label style="font-size:12px;font-weight:700;color:var(--muted);">PDF 용지 크기</label>
             <select id="pdf-paper-size" class="field">
-              <option value="A5">A5 단행본·문고판 (교환 독서 추천)</option>
+              <option value="A5">A5 단행본·문고판 (확장판 추천)</option>
               <option value="B5">B5 국배판 (여유로운 주석 공간)</option>
               <option value="A4">A4 표준 문서</option>
             </select>
@@ -2634,8 +2634,8 @@
       "2. 선공개(미리보기) 파일 열람",
       "🔒 표시가 붙은 선공개 파일은 인가 확인 질의의 정답(띄어쓰기·대소문자 무관) 또는 인가 코드를 입력해 먼저 열람할 수 있습니다.",
       "",
-      "3. 교환 독서 — 고유 대표색 형광펜 · 메모",
-      "처음 방문하신 모든 열람자에게는 다른 분과 겹치지 않는 고유 대표색이 배정됩니다. 상단 [인출 자료함]에서 내 대표색과 표시 이름을 확인·변경할 수 있으며, 남기신 밑줄·주석·열람자 메모·후기·기록은 추후 교환 독서 합본 PDF에 각자의 색으로 함께 수록됩니다.",
+      "3. 확장판 — 열람자 고유 대표색 형광펜 · 메모",
+      "처음 방문하신 모든 열람자에게는 다른 분과 겹치지 않는 고유 대표색이 배정됩니다. 상단 [인출 자료함]에서 내 대표색과 표시 이름을 확인·변경할 수 있으며, 남기신 밑줄·주석·열람자 메모·후기·기록은 추후 확장판 PDF에 수록됩니다.",
       "",
       "4. 보기 설정 & 단축키",
       "상단 [🌓 용지] 또는 본문 [Aa]에서 글자 크기·글꼴·줄간격·본문 폭과 4단계 전체 용지 테마를 자유롭게 바꿀 수 있습니다. (PC: ←/→ 회차 이동, ESC 닫기)"
@@ -4628,7 +4628,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         if (window.KWH_CLOUD && window.KWH_CLOUD.saveReaderMemo) {
           try {
             await window.KWH_CLOUD.saveReaderMemo(epId, val, getCurrentReaderName(), getMyReaderColor());
-            if (st) st.textContent = "저장됨 · 교환 독서 반영";
+            if (st) st.textContent = "저장됨 · 확장판 반영";
           } catch (err) {
             console.error("메모 클라우드 저장 오류:", err);
             if (st) st.textContent = "로컬 저장됨";
@@ -4784,17 +4784,17 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       body.innerHTML = `
         <div class="shelf-reader-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <strong style="font-size:13px;">내 교환 독서 프로필</strong>
+            <strong style="font-size:13px;">내 열람 프로필</strong>
             <span class="shelf-color-pill" style="border:1px solid ${escapeHtml(myCol)};background:${hexToRgba(myCol, 0.18)};">
               <span class="reader-color-dot" style="background:${escapeHtml(myCol)};margin-right:0;"></span>
               <span>고유 대표색 ${escapeHtml(myCol.toUpperCase())}</span>
             </span>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <input id="shelf-reader-name-in" class="field" value="${escapeHtml(displayNick)}" placeholder="교환 독서 표시 이름 (예: 민수)" style="flex:1;min-width:150px;" autocomplete="off" />
+            <input id="shelf-reader-name-in" class="field" value="${escapeHtml(displayNick)}" placeholder="확장판 내 표시 이름 (예: 민수)" style="flex:1;min-width:150px;" autocomplete="off" />
             <button type="button" id="shelf-reader-name-save" class="chip-btn is-active">이름 저장</button>
           </div>
-          <div style="font-size:11.5px;color:var(--muted);line-height:1.45;">※ 배정된 대표색은 다른 열람자와 겹치지 않으며, 형광펜·밑줄 주석·열람 기록·메모가 교환 독서 합본 PDF에 이 색으로 수록됩니다.</div>
+          <div style="font-size:11.5px;color:var(--muted);line-height:1.45;">※ 배정된 대표색은 다른 열람자와 겹치지 않으며, 형광펜·밑줄 주석·열람 기록·메모가 추후 확장판 PDF에 이 색으로 수록됩니다.</div>
           <div style="display:flex;justify-content:flex-end;padding-top:2px;">
             <button type="button" id="shelf-relock-btn" class="chip-btn" style="font-size:11.5px;padding:5px 10px;">🔒 이 기기 열람 인가 잠그기</button>
           </div>
@@ -7058,7 +7058,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         try {
           raw = await window.KWH_CLOUD.fetchAllExchangeData();
         } catch (err) {
-          console.error("교환 독서 데이터 조회 오류:", err);
+          console.error("확장판 데이터 조회 오류:", err);
         }
       }
       exchangeCache = mergeLocalIntoExchangeData(raw);
@@ -7562,7 +7562,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<title>Kilroy Was Here — 교환 독서 합본 ${vol.volNo}권 (${escapeHtml(vol.title)})</title>
+<title>Kilroy Was Here — 확장판 ${vol.volNo}권 (${escapeHtml(vol.title)})</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
   @page { size: ${pageSizeCss}; margin: 18mm 16mm 20mm 16mm; }
@@ -7650,20 +7650,20 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
 </head>
 <body>
   <div class="print-bar">
-    <span>📚 Kilroy Was Here 교환 독서 합본 — ${vol.volNo}권 / 총 ${totalVols}권 (${escapeHtml(vol.title)})</span>
+    <span>📚 Kilroy Was Here 확장판 — ${vol.volNo}권 / 총 ${totalVols}권 (${escapeHtml(vol.title)})</span>
     <button type="button" onclick="window.print()">🖨️ PDF로 저장 / 인쇄</button>
   </div>
   <div class="book-wrap">
     <section class="cover">
-      <div class="cover-stamp">${escapeHtml((SITE_META.title || "").trim() || DEFAULT_ARCHIVE_TITLE)} · EXCHANGE READING EDITION · ${escapeHtml(exportDate)}</div>
+      <div class="cover-stamp">${escapeHtml((SITE_META.title || "").trim() || DEFAULT_ARCHIVE_TITLE)} · EXTENDED EDITION</div>
       <div class="cover-main">
-        <div class="cover-kicker">KILROY WAS HERE — 교환 독서 합본</div>
+        <div class="cover-kicker">KILROY WAS HERE — 확장판</div>
         <h1 class="cover-title">Kilroy Was Here</h1>
         <p class="cover-sub">“국가는 지웠으나, 우리는 거기 있었다.”</p>
         <div class="cover-vol">제 ${vol.volNo} 권 / 총 ${totalVols} 권 · ${escapeHtml(vol.title)}</div>
       </div>
       <div class="cover-legend">
-        <div><strong>참여 열람자 색인 (${legendReaders.length}명)</strong> — 각 열람자의 고유 대표색으로 형광펜·본문 사이 주석·댓글·메모가 구분되어 수록되었습니다.</div>
+        <div><strong>참여 열람자 (${legendReaders.length}명)</strong> — 각 열람자의 대표색으로 본문 내 메모가 수록되었습니다.</div>
         <div class="legend-pills">
           ${legendReaders.length
             ? legendReaders.map((r) => `<span class="legend-pill" style="border-color:${escapeHtml(r.color)};background:${hexToRgba(r.color, 0.12)};"><span class="ex-dot" style="background:${escapeHtml(r.color)};"></span>${escapeHtml(r.label)}</span>`).join("")
@@ -7756,7 +7756,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
           if (!vol) return;
           const docHtml = buildVolumeBookHtml(vol, vols.length);
           const pad = String(vol.volNo).padStart(2, "0");
-          downloadTextFile(`Kilroy-Was-Here-교환독서-${pad}권.html`, docHtml, "text/html;charset=utf-8");
+          downloadTextFile(`Kilroy-Was-Here-확장판-${pad}권.html`, docHtml, "text/html;charset=utf-8");
         });
       });
     }
@@ -8128,7 +8128,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         return deleteDoc(doc(db, "typos", typoId));
       },
 
-      // 4) 교환 독서용 밑줄(형광펜) · 주석 & 열람자 메모 클라우드 동기화
+      // 4) 확장판 제작용 밑줄(형광펜) · 주석 & 열람자 메모 클라우드 동기화
       async saveHighlight(epId, hlObj) {
         const docId = `${voterId}_${hlObj.id}`;
         return setDoc(doc(db, "highlights", docId), {
@@ -8197,14 +8197,14 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         return { deleted, failed };
       },
 
-      // 6) 교환 독서 합본 PDF 생성을 위한 전체 독자 기록 수집
+      // 6) 확장판 PDF 생성을 위한 전체 독자 기록 수집
       async fetchAllExchangeData() {
         const safeFetch = async (colName) => {
           try {
             const snap = await getDocs(collection(db, colName));
             return snap.docs.map((d) => ({ _docId: d.id, ...d.data() }));
           } catch (e) {
-            console.error(`교환 독서 조회 실패 (${colName}):`, e);
+            console.error(`확장판 조회 실패 (${colName}):`, e);
             return [];
           }
         };

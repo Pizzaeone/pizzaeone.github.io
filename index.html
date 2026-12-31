@@ -143,6 +143,8 @@
       font-size: 13px;
       color: var(--muted);
       margin-top: 4px;
+      white-space: pre-wrap;
+      line-height: 1.55;
     }
 
     /* 3D Stereoscopic Diagonal Dossier Archive (Desktop — zero overlap) */
@@ -1672,12 +1674,176 @@
       font-weight: 700;
     }
 
+    /* ==================== SITE-WIDE ACCESS GATE ==================== */
+    body.is-site-locked {
+      overflow: hidden;
+    }
+    body.is-site-locked .site-header,
+    body.is-site-locked .archive-shell,
+    body.is-site-locked #reader-overlay,
+    body.is-site-locked #toast-wrap {
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    .site-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(circle at 22% 10%, #1e1e2c 0%, #0d0d13 64%);
+      color: #f1f1f5;
+      transition: opacity 0.36s ease;
+    }
+    body.is-site-locked .site-gate {
+      display: flex;
+    }
+    .site-gate.is-unlocking {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .site-gate-card {
+      width: min(400px, 100%);
+      background: linear-gradient(155deg, #1b1b25 0%, #13131b 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 28px 24px 24px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .site-gate-card.is-shake {
+      animation: siteGateShake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+    @keyframes siteGateShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .site-gate-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      font-family: "Inter", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      padding: 3px 9px;
+      border-radius: 4px;
+      color: #fca5a5;
+      background: rgba(220, 38, 38, 0.14);
+      border: 1px solid rgba(220, 38, 38, 0.45);
+    }
+    .site-gate-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #f4f4f8;
+    }
+    .site-gate-desc {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #9b9bad;
+    }
+    .site-gate-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #232330;
+      color: #f1f1f5;
+      font-size: 15px;
+      letter-spacing: 0.18em;
+      text-align: center;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .site-gate-input::placeholder {
+      letter-spacing: 0;
+      font-size: 13px;
+      color: #858599;
+    }
+    .site-gate-input:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.45);
+      background: #282838;
+    }
+    .site-gate-submit {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 999px;
+      background: #f1f1f5;
+      color: #14141b;
+      font-size: 13.5px;
+      font-weight: 700;
+      transition: opacity 0.18s ease, transform 0.12s ease;
+    }
+    .site-gate-submit:hover {
+      opacity: 0.92;
+    }
+    .site-gate-submit:active {
+      transform: scale(0.99);
+    }
+    .site-gate-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #9b9bad;
+    }
+    .site-gate-opt label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .site-gate-err {
+      min-height: 17px;
+      font-size: 12px;
+      color: #fca5a5;
+      text-align: center;
+    }
+
     @media (max-width: 840px) {
       .writer-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
-<body>
+<body class="is-site-locked">
+  <div id="site-gate" class="site-gate" role="dialog" aria-modal="true" aria-label="사이트 열람 인가">
+    <div id="site-gate-card" class="site-gate-card">
+      <div class="site-gate-stamp">RESTRICTED ARCHIVE · 열람 인가 필요</div>
+      <div class="site-gate-brand">
+        <span class="brand-dot" style="background:#f4f4f8;box-shadow:0 0 10px rgba(255,255,255,0.65);"></span>
+        <span>KILROY WAS HERE</span>
+      </div>
+      <p class="site-gate-desc">비공개 조사철 열람 아카이브입니다.<br />접속을 위해 부여받은 인가 코드를 입력하세요.</p>
+      <input id="site-gate-input" class="site-gate-input" type="password" inputmode="numeric" placeholder="인가 코드 입력" autocomplete="one-time-code" />
+      <div id="site-gate-err" class="site-gate-err"></div>
+      <button type="button" id="site-gate-btn" class="site-gate-submit">열람 인가 확인</button>
+      <div class="site-gate-opt">
+        <label><input id="site-gate-remember" type="checkbox" checked style="width:auto;" /> 이 기기에서 열람 인가 유지</label>
+      </div>
+    </div>
+  </div>
+
   <div id="yt-bgm-host" aria-hidden="true" style="position:fixed;left:-9999px;bottom:0;width:240px;height:135px;opacity:0.001;pointer-events:none;overflow:hidden;z-index:-1;"></div>
   <div id="toast-wrap" class="toast-wrap"></div>
   <div id="fn-popover" class="fn-popover" role="dialog" aria-label="각주 설명"></div>
@@ -1711,8 +1877,8 @@
   <main class="archive-shell">
     <div class="archive-meta">
       <div>
-        <h1 class="archive-title">비공개 조사철 제1981-08호</h1>
-        <p class="archive-sub">“국가는 지웠으나, 우리는 거기 있었다.” — 파일철을 눌러 수록된 기록을 열람하세요.</p>
+        <h1 id="archive-title-el" class="archive-title">비공개 조사철 제1981-08호</h1>
+        <p id="archive-sub-el" class="archive-sub">“국가는 지웠으나, 우리는 거기 있었다.” — 파일철을 눌러 수록된 기록을 열람하세요.</p>
       </div>
       <button type="button" id="resume-read-btn" class="chip-btn is-active" style="display:none;"></button>
     </div>
@@ -2045,7 +2211,7 @@
               <button type="button" class="chip-btn" data-pop="pop-img">🖼️ 사진 첨부</button>
               <button type="button" class="chip-btn" data-pop="pop-fn">📌 각주</button>
               <button type="button" class="chip-btn" data-pop="pop-align">↔ 부분 정렬</button>
-              <button type="button" class="chip-btn" data-pop="pop-kwh" style="border-color:rgba(250,204,21,0.45);color:#fde68a;">🖋️ 연출</button>
+              <button type="button" class="chip-btn" data-pop="pop-kwh" style="border-color:rgba(250,204,21,0.45);color:#fde68a;">🖋️ 작품 연출</button>
               <button type="button" class="chip-btn" data-fmt="bold" title="굵게 (**텍스트**)"><strong>B</strong></button>
               <button type="button" class="chip-btn" data-fmt="italic" title="기울임 (*텍스트*)"><em>I</em></button>
               <button type="button" class="chip-btn" data-fmt="strike" title="취소선 (~~텍스트~~)"><s>S</s></button>
@@ -2212,6 +2378,18 @@
                   <button type="button" id="memo-add-btn" class="chip-btn">추가</button>
                 </div>
                 <div id="writer-memo-list" style="display:flex;flex-direction:column;gap:5px;max-height:140px;overflow-y:auto;"></div>
+              </div>
+            </details>
+
+            <details class="writer-acc">
+              <summary><span>메인 제목 · 소개 문구 편집</span></summary>
+              <div class="writer-acc-body">
+                <input id="writer-site-title-in" class="field" placeholder="메인 제목 (예: 비공개 조사철 제1981-08호)" />
+                <textarea id="writer-site-sub-ta" class="field" rows="2" placeholder="메인 소개 문구 (비워 두면 숨김 처리)"></textarea>
+                <div style="display:flex;gap:6px;justify-content:flex-end;">
+                  <button type="button" id="writer-site-meta-reset-btn" class="chip-btn">기본 문구</button>
+                  <button type="button" id="writer-site-meta-save-btn" class="chip-btn is-active">제목 · 소개 저장</button>
+                </div>
               </div>
             </details>
 
@@ -2412,6 +2590,16 @@
   <script src="data.js"></script>
   <script>
     const WRITER_PIN_HASH = "33397fbdaa5a907dec4ea7ded1a3783abf787a6849bb431a5e2e3a7f8504786e";
+    const SITE_GATE_HASH = "9c4b4eee90f301fa417a4d206e6bc2046adfb19d04618e8a647963e969b5d470";
+    const SITE_GATE_KEY = "kwh_site_gate_v1";
+
+    function isSiteUnlocked() {
+      try {
+        if (localStorage.getItem(SITE_GATE_KEY) === SITE_GATE_HASH) return true;
+        if (sessionStorage.getItem(SITE_GATE_KEY) === SITE_GATE_HASH) return true;
+      } catch {}
+      return false;
+    }
     const KEYS = {
       PARTS_STATE: "kwh_parts_state",
       CUSTOM_PARTS: "kwh_custom_parts",
@@ -2421,6 +2609,7 @@
       READER_COLOR: "kwh_reader_color",
       READ_EPS: "kwh_read_eps",
       NOTICE: "kwh_notice",
+      SITE_META: "kwh_site_meta",
       DRAFT: "kwh_draft",
       TYPOS: "kwh_typos",
       MEMOS: "kwh_memos",
@@ -2559,6 +2748,10 @@
     const DEFAULT_WIKI = Array.isArray(SITE_DATA.wiki) ? SITE_DATA.wiki : [];
     const DEFAULT_CHARS = Array.isArray(SITE_DATA.chars) ? SITE_DATA.chars : [];
     const DEFAULT_RELS = Array.isArray(SITE_DATA.rels) ? SITE_DATA.rels : [];
+    const DEFAULT_ARCHIVE_TITLE = "비공개 조사철 제1981-08호";
+    const DEFAULT_ARCHIVE_SUB = "“국가는 지웠으나, 우리는 거기 있었다.” — 파일철을 눌러 수록된 기록을 열람하세요.";
+    const DEFAULT_SITE_TITLE = (typeof SITE_DATA.siteTitle === "string" && SITE_DATA.siteTitle.trim()) ? SITE_DATA.siteTitle : DEFAULT_ARCHIVE_TITLE;
+    const DEFAULT_SITE_SUB = (typeof SITE_DATA.siteSub === "string") ? SITE_DATA.siteSub : DEFAULT_ARCHIVE_SUB;
     const DEFAULT_SITE_NOTICE = (typeof SITE_DATA.notice === "string" && SITE_DATA.notice.trim()) ? SITE_DATA.notice : DEFAULT_NOTICE;
 
     function readLS(key, fallback) {
@@ -2728,6 +2921,23 @@
     let BOOKMARKS = new Set(readLS(KEYS.BOOKMARKS, []));
     let READ_EPS = new Set(readLS(KEYS.READ_EPS, []));
     let SITE_NOTICE = readLS(KEYS.NOTICE, DEFAULT_SITE_NOTICE);
+    const savedSiteMeta = readLS(KEYS.SITE_META, null);
+    let SITE_META = {
+      title: (savedSiteMeta && typeof savedSiteMeta.title === "string" && savedSiteMeta.title.trim()) ? savedSiteMeta.title : DEFAULT_SITE_TITLE,
+      sub: (savedSiteMeta && typeof savedSiteMeta.sub === "string") ? savedSiteMeta.sub : DEFAULT_SITE_SUB
+    };
+
+    function applySiteHeaderMeta() {
+      const titleEl = document.getElementById("archive-title-el");
+      const subEl = document.getElementById("archive-sub-el");
+      const titleText = (SITE_META.title || "").trim() || DEFAULT_ARCHIVE_TITLE;
+      const subText = typeof SITE_META.sub === "string" ? SITE_META.sub.trim() : DEFAULT_ARCHIVE_SUB;
+      if (titleEl) titleEl.textContent = titleText;
+      if (subEl) {
+        subEl.textContent = subText;
+        subEl.style.display = subText ? "" : "none";
+      }
+    }
     let COMMENTS = readLS(KEYS.COMMENTS, {});
     let RATINGS = readLS(KEYS.RATINGS, {});
     let READER_MEMOS = readLS(KEYS.READER_MEMOS, {});
@@ -4585,6 +4795,9 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
             <button type="button" id="shelf-reader-name-save" class="chip-btn is-active">이름 저장</button>
           </div>
           <div style="font-size:11.5px;color:var(--muted);line-height:1.45;">※ 배정된 대표색은 다른 열람자와 겹치지 않으며, 형광펜·밑줄 주석·열람 기록·메모가 교환 독서 합본 PDF에 이 색으로 수록됩니다.</div>
+          <div style="display:flex;justify-content:flex-end;padding-top:2px;">
+            <button type="button" id="shelf-relock-btn" class="chip-btn" style="font-size:11.5px;padding:5px 10px;">🔒 이 기기 열람 인가 잠그기</button>
+          </div>
         </div>
         <div><strong>책갈피한 파일 (${eps.length})</strong></div>
         ${eps.length
@@ -4618,6 +4831,14 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
           window.KWH_CLOUD.updateReaderName(nextName).catch(() => {});
         }
         showUnlockToast("열람자 이름 저장", nextName ? `'${nextName}'(으)로 설정되었습니다.` : "익명으로 설정되었습니다.");
+      });
+      document.getElementById("shelf-relock-btn")?.addEventListener("click", () => {
+        try {
+          localStorage.removeItem(SITE_GATE_KEY);
+          sessionStorage.removeItem(SITE_GATE_KEY);
+        } catch {}
+        document.getElementById("shelf-modal").classList.remove("is-open");
+        lockSiteGate();
       });
       body.querySelectorAll("[data-shelf-ep]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -4675,6 +4896,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
     document.getElementById("reader-close-btn").addEventListener("click", () => closeReader(false));
 
     function handleRouteFromHash() {
+      if (!isSiteUnlocked()) return;
       if (location.hash.startsWith("#ep=")) {
         const id = decodeURIComponent(location.hash.slice(4));
         if (readerOverlay.classList.contains("is-open") && state.currentEpId === id) return;
@@ -5046,6 +5268,10 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       renderTypos();
       renderWriterMemos();
       renderWriterLoreLists();
+      const siteTitleIn = document.getElementById("writer-site-title-in");
+      const siteSubTa = document.getElementById("writer-site-sub-ta");
+      if (siteTitleIn) siteTitleIn.value = SITE_META.title || DEFAULT_ARCHIVE_TITLE;
+      if (siteSubTa) siteSubTa.value = typeof SITE_META.sub === "string" ? SITE_META.sub : DEFAULT_ARCHIVE_SUB;
       const noticeTa = document.getElementById("writer-notice-ta");
       if (noticeTa) noticeTa.value = SITE_NOTICE || DEFAULT_NOTICE;
       const draft = localStorage.getItem(KEYS.DRAFT) || "";
@@ -5474,6 +5700,28 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       insertAtCursor(`\n\n[[ARCHIVE:${txt}]]\n\n`);
       if (inp) inp.value = "";
       document.getElementById("pop-kwh")?.classList.remove("is-open");
+    });
+
+    document.getElementById("writer-site-meta-save-btn")?.addEventListener("click", () => {
+      const titleIn = document.getElementById("writer-site-title-in");
+      const subTa = document.getElementById("writer-site-sub-ta");
+      const nextTitle = (titleIn ? titleIn.value.trim() : "") || DEFAULT_ARCHIVE_TITLE;
+      const nextSub = subTa ? subTa.value.trim() : "";
+      SITE_META = { title: nextTitle, sub: nextSub };
+      writeLS(KEYS.SITE_META, SITE_META);
+      if (titleIn) titleIn.value = nextTitle;
+      applySiteHeaderMeta();
+      flashWriterStatus("메인 제목·소개 문구가 저장되었습니다. [사이트에 바로 공개]로 반영하세요.");
+    });
+    document.getElementById("writer-site-meta-reset-btn")?.addEventListener("click", () => {
+      const titleIn = document.getElementById("writer-site-title-in");
+      const subTa = document.getElementById("writer-site-sub-ta");
+      SITE_META = { title: DEFAULT_ARCHIVE_TITLE, sub: DEFAULT_ARCHIVE_SUB };
+      writeLS(KEYS.SITE_META, SITE_META);
+      if (titleIn) titleIn.value = DEFAULT_ARCHIVE_TITLE;
+      if (subTa) subTa.value = DEFAULT_ARCHIVE_SUB;
+      applySiteHeaderMeta();
+      flashWriterStatus("메인 제목·소개 문구가 기본값으로 복원되었습니다.");
     });
 
     document.getElementById("writer-notice-save-btn")?.addEventListener("click", () => {
@@ -6591,7 +6839,9 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
           wiki: WIKI_LIST.filter((w) => w.public !== false),
           chars: CHAR_LIST.filter((c) => c.public !== false),
           rels: REL_LIST.filter((r) => r.public !== false),
-          notice: SITE_NOTICE || DEFAULT_NOTICE
+          notice: SITE_NOTICE || DEFAULT_NOTICE,
+          siteTitle: (SITE_META.title || "").trim() || DEFAULT_ARCHIVE_TITLE,
+          siteSub: typeof SITE_META.sub === "string" ? SITE_META.sub : DEFAULT_ARCHIVE_SUB
         };
         const content = `window.SITE_DATA = ${JSON.stringify(publicData, null, 2)};\n`;
         const apiUrl = `https://api.github.com/repos/${GH_REPO}/contents/${GH_FILE}`;
@@ -6649,6 +6899,8 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         typos: readLS(KEYS.TYPOS, []),
         memos: readLS(KEYS.MEMOS, []),
         notice: SITE_NOTICE || DEFAULT_NOTICE,
+        siteTitle: (SITE_META.title || "").trim() || DEFAULT_ARCHIVE_TITLE,
+        siteSub: typeof SITE_META.sub === "string" ? SITE_META.sub : DEFAULT_ARCHIVE_SUB,
         draft: localStorage.getItem(KEYS.DRAFT) || ""
       };
       const stamp = new Date().toISOString().slice(0, 10);
@@ -6685,6 +6937,14 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
           if (typeof data.notice === "string" && data.notice.trim()) {
             SITE_NOTICE = data.notice;
             writeLS(KEYS.NOTICE, SITE_NOTICE);
+          }
+          if (typeof data.siteTitle === "string" || typeof data.siteSub === "string") {
+            SITE_META = {
+              title: (typeof data.siteTitle === "string" && data.siteTitle.trim()) ? data.siteTitle : SITE_META.title,
+              sub: typeof data.siteSub === "string" ? data.siteSub : SITE_META.sub
+            };
+            writeLS(KEYS.SITE_META, SITE_META);
+            applySiteHeaderMeta();
           }
           if (typeof data.draft === "string") localStorage.setItem(KEYS.DRAFT, data.draft);
 
@@ -7396,7 +7656,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
   </div>
   <div class="book-wrap">
     <section class="cover">
-      <div class="cover-stamp">비공개 조사철 제1981-08호 · EXCHANGE READING EDITION · ${escapeHtml(exportDate)}</div>
+      <div class="cover-stamp">${escapeHtml((SITE_META.title || "").trim() || DEFAULT_ARCHIVE_TITLE)} · EXCHANGE READING EDITION · ${escapeHtml(exportDate)}</div>
       <div class="cover-main">
         <div class="cover-kicker">KILROY WAS HERE — 교환 독서 합본</div>
         <h1 class="cover-title">Kilroy Was Here</h1>
@@ -7517,10 +7777,11 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
 
     // Init
     applyMyReaderColor(MY_READER_COLOR);
+    applySiteHeaderMeta();
     renderFolders();
     document.getElementById("sync-server-btn")?.addEventListener("click", () => {
       if (!confirm("현재 브라우저의 로컬 원고·관련 기록 캐시를 비우고 서버(data.js) 최신 공개본으로 맞출까요?\n※ 아직 공개하지 않은 퇴고 글이 있다면 먼저 전체 백업(.json)을 저장하세요.")) return;
-      [KEYS.PARTS_STATE, KEYS.CUSTOM_PARTS, KEYS.CUSTOM_EPS, KEYS.DELETED_EPS, KEYS.PART_COLORS, KEYS.WIKI, KEYS.CHARS, KEYS.RELS, KEYS.NOTICE].forEach((k) => {
+      [KEYS.PARTS_STATE, KEYS.CUSTOM_PARTS, KEYS.CUSTOM_EPS, KEYS.DELETED_EPS, KEYS.PART_COLORS, KEYS.WIKI, KEYS.CHARS, KEYS.RELS, KEYS.NOTICE, KEYS.SITE_META].forEach((k) => {
         try { localStorage.removeItem(k); } catch {}
       });
       location.reload();
@@ -7528,10 +7789,11 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
 
     renderResumeBtn();
     updateLoreBadge();
-    handleRouteFromHash();
 
+    let cloudBound = false;
     function initCloudBindings() {
-      if (!window.KWH_CLOUD) return;
+      if (cloudBound || !window.KWH_CLOUD || !isSiteUnlocked()) return;
+      cloudBound = true;
       if (window.KWH_CLOUD.ensureReaderProfile) {
         window.KWH_CLOUD.ensureReaderProfile(getCurrentReaderName())
           .then((profile) => {
@@ -7552,8 +7814,84 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         bindEpisodeComments(state.currentEpId);
       }
     }
-    if (window.KWH_CLOUD) initCloudBindings();
-    else window.addEventListener("kwh-cloud-ready", initCloudBindings, { once: true });
+
+    function lockSiteGate() {
+      if (readerOverlay.classList.contains("is-open")) closeReader(true);
+      const gate = document.getElementById("site-gate");
+      const inp = document.getElementById("site-gate-input");
+      const err = document.getElementById("site-gate-err");
+      if (gate) gate.classList.remove("is-unlocking");
+      if (inp) inp.value = "";
+      if (err) err.textContent = "";
+      document.body.classList.add("is-site-locked");
+      setTimeout(() => inp?.focus(), 40);
+    }
+
+    function completeSiteUnlock(immediate) {
+      const gate = document.getElementById("site-gate");
+      if (immediate) {
+        document.body.classList.remove("is-site-locked");
+        if (gate) gate.classList.remove("is-unlocking");
+        handleRouteFromHash();
+        initCloudBindings();
+        return;
+      }
+      if (gate) gate.classList.add("is-unlocking");
+      setTimeout(() => {
+        document.body.classList.remove("is-site-locked");
+        if (gate) gate.classList.remove("is-unlocking");
+        handleRouteFromHash();
+        initCloudBindings();
+      }, 340);
+    }
+
+    async function submitSiteGate() {
+      const inp = document.getElementById("site-gate-input");
+      const err = document.getElementById("site-gate-err");
+      const card = document.getElementById("site-gate-card");
+      const remember = document.getElementById("site-gate-remember")?.checked;
+      const val = (inp ? inp.value : "").trim();
+      if (!val) {
+        if (err) err.textContent = "인가 코드를 입력해 주세요.";
+        inp?.focus();
+        return;
+      }
+      const hashed = await sha256Hex(val);
+      if (hashed === SITE_GATE_HASH) {
+        if (inp) inp.value = "";
+        if (err) err.textContent = "";
+        try {
+          if (remember) {
+            localStorage.setItem(SITE_GATE_KEY, SITE_GATE_HASH);
+            sessionStorage.removeItem(SITE_GATE_KEY);
+          } else {
+            sessionStorage.setItem(SITE_GATE_KEY, SITE_GATE_HASH);
+            localStorage.removeItem(SITE_GATE_KEY);
+          }
+        } catch {}
+        completeSiteUnlock(false);
+      } else {
+        if (err) err.textContent = "인가 코드가 일치하지 않습니다.";
+        if (card) {
+          card.classList.remove("is-shake");
+          void card.offsetWidth;
+          card.classList.add("is-shake");
+        }
+        if (inp) { inp.select(); inp.focus(); }
+      }
+    }
+
+    document.getElementById("site-gate-btn")?.addEventListener("click", submitSiteGate);
+    document.getElementById("site-gate-input")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); submitSiteGate(); }
+    });
+
+    if (isSiteUnlocked()) {
+      completeSiteUnlock(true);
+    } else {
+      setTimeout(() => document.getElementById("site-gate-input")?.focus(), 40);
+    }
+    window.addEventListener("kwh-cloud-ready", initCloudBindings);
   </script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";

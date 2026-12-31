@@ -7337,12 +7337,12 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
               mark.style.borderRadius = "2px";
               return mark;
             });
-            if (lastMark) {
+            if (lastMark && hasMemo) {
               const sup = document.createElement("sup");
-              sup.className = hasMemo ? "pdf-hl-num" : "pdf-hl-num pdf-hl-only";
-              sup.textContent = hasMemo ? `[${myNoteNum}]` : `·${name}`;
+              sup.className = "pdf-hl-num";
+              sup.textContent = `[${myNoteNum}]`;
               sup.style.color = col;
-              if (hasMemo) sup.dataset.pdfNoteKey = noteKey;
+              sup.dataset.pdfNoteKey = noteKey;
               lastMark.after(sup);
               placedAnchor = true;
             }
@@ -7603,7 +7603,6 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
   .pdf-prose .scene-anchor, .pdf-prose .scene-anchor-only, .pdf-prose .scene-anchor-inline { display: none !important; }
   /* Analog interlinear exchange-reading annotations right between paragraphs */
   .pdf-hl-num { font-family: "Noto Sans KR", sans-serif; font-weight: 700; font-size: 8pt; margin-left: 2px; vertical-align: super; line-height: 0; }
-  .pdf-hl-only { font-size: 7.4pt; opacity: 0.9; }
   .pdf-inline-notes { margin: -4px 0 15px 12px; display: flex; flex-direction: column; gap: 5px; }
   .pdf-inline-note { border-left: 3px solid #999; border-radius: 0 6px 6px 0; padding: 6px 10px; font-family: "Noto Sans KR", sans-serif; font-size: 7.8pt; line-height: 1.55; break-inside: avoid; }
   .pdf-in-head { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 2px; }

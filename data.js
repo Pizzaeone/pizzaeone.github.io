@@ -1,129 +1,25 @@
 window.SITE_DATA = {
   "parts": [
     {
+      "id": "kwh-p-1798702630711-3bl",
+      "num": "00",
+      "tag": "0부  |  FILE 00",
+      "title": "Prologue",
+      "desc": "새로 추가된 조사철입니다.",
+      "color": "#a8a8a8",
+      "sealed": false,
+      "sealedNote": "",
+      "episodes": []
+    },
+    {
       "id": "kwh-p1",
       "num": "01",
       "tag": "1부 │ FILE 01-13",
       "title": "집요한 남자",
       "desc": "녹슨 셔터, 뜨거운 아스팔트. 그 누구의 기억에도 남지 않으려 애쓰던 무더운 여름날에, 낯선 온도와 예기치 않은 거래가 얼굴에 날아들었다.",
       "color": "#da6f0b",
-      "episodes": [
-        {
-          "id": "kwh-p1-e-1798612106369",
-          "epLabel": "ㅇ",
-          "title": "ㅇ",
-          "date": "2026-12-30",
-          "align": "left",
-          "authorNote": "ㅇ",
-          "isDraft": false,
-          "media": {},
-          "text": "ㅇ"
-        },
-        {
-          "id": "kwh-p1-e-1798613685853",
-          "epLabel": "2",
-          "title": "2",
-          "date": "2026-12-30",
-          "align": "left",
-          "authorNote": "2",
-          "isDraft": false,
-          "isPreview": false,
-          "releaseAt": "",
-          "previewCode": "",
-          "previewQuestion": "",
-          "previewHint": "",
-          "media": {},
-          "text": "2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n길로이\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n한량\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2\n2"
-        },
-        {
-          "id": "kwh-p1-e-1798623054773",
-          "epLabel": "3",
-          "title": "미리보기 확인용",
-          "date": "2026-12-30",
-          "align": "left",
-          "authorNote": "3",
-          "isDraft": false,
-          "isPreview": false,
-          "media": {},
-          "text": "3"
-        },
-        {
-          "id": "kwh-p1-e-1798628276454",
-          "epLabel": "4",
-          "title": "4",
-          "date": "2026-12-30",
-          "align": "left",
-          "authorNote": "4",
-          "isDraft": false,
-          "isPreview": false,
-          "releaseAt": "",
-          "previewCode": "",
-          "previewQuestion": "",
-          "previewHint": "",
-          "media": {},
-          "text": "444"
-        },
-        {
-          "id": "kwh-p1-e-1798628284640",
-          "epLabel": "5",
-          "title": "5",
-          "date": "2026-12-30",
-          "align": "left",
-          "authorNote": "5",
-          "isDraft": false,
-          "isPreview": false,
-          "releaseAt": "",
-          "previewCode": "",
-          "previewQuestion": "",
-          "previewHint": "",
-          "media": {},
-          "text": "5"
-        },
-        {
-          "id": "kwh-p1-e-1798628292696",
-          "epLabel": "6",
-          "title": "6",
-          "date": "2026-12-30",
-          "align": "left",
-          "authorNote": "6",
-          "isDraft": false,
-          "isPreview": false,
-          "releaseAt": "",
-          "previewCode": "",
-          "previewQuestion": "",
-          "previewHint": "",
-          "media": {},
-          "text": "6"
-        },
-        {
-          "id": "kwh-p1-e-1798628347499",
-          "epLabel": "7",
-          "title": "7",
-          "date": "2026-12-30",
-          "align": "left",
-          "authorNote": "7",
-          "isDraft": false,
-          "isPreview": false,
-          "media": {},
-          "text": "7"
-        },
-        {
-          "id": "kwh-p1-e-1798629867420",
-          "epLabel": "1",
-          "title": "1",
-          "date": "2026-12-30",
-          "align": "left",
-          "authorNote": "",
-          "isDraft": false,
-          "isPreview": false,
-          "releaseAt": "",
-          "previewCode": "",
-          "previewQuestion": "",
-          "previewHint": "",
-          "media": {},
-          "text": "ㅣ\n\n[[ALIGN:right]]ㅣㅣ[[/ALIGN]]\n\n[[ALIGN:center]]ㅣㅣㅣ[[/ALIGN]]"
-        }
-      ]
+      "episodes": [],
+      "sealed": true
     },
     {
       "id": "kwh-p2",
@@ -132,24 +28,8 @@ window.SITE_DATA = {
       "title": "기묘한 여자",
       "desc": "사라진 것들을 기록하는 일은 대개 어둠 속에서 이루어진다. 젖은 밤공기와 끊긴 호출 너머, 끝내 누구도 서로의 진짜 얼굴을 보지 못한 채 밤이 깊어 간다.",
       "color": "#2d75b9",
-      "episodes": [
-        {
-          "id": "kwh-p1-e-1798612106369",
-          "epLabel": "ㅇ",
-          "title": "ㅇ",
-          "date": "2026-12-30",
-          "align": "left",
-          "authorNote": "ㅇ",
-          "isDraft": false,
-          "isPreview": false,
-          "releaseAt": "",
-          "previewCode": "",
-          "previewQuestion": "",
-          "previewHint": "",
-          "media": {},
-          "text": "ㅇ"
-        }
-      ]
+      "episodes": [],
+      "sealed": true
     },
     {
       "id": "kwh-p3",
@@ -158,7 +38,8 @@ window.SITE_DATA = {
       "title": "교만한 남자",
       "desc": "가진 것이 많을수록 인간은 보이지 않는 징조에 매달린다. 남해의 짠 바람이 들이치는 높다란 연회장 아래, 밀려 있던 대가가 서서히 수면 위로 떠오른다.",
       "color": "#a80000",
-      "episodes": []
+      "episodes": [],
+      "sealed": true
     },
     {
       "id": "kwh-p4",
@@ -167,6 +48,18 @@ window.SITE_DATA = {
       "title": "미련한 남자",
       "desc": "어떤 말은 끝내 번역되지 못한 채 계절 속에 남는다. 국가가 지우려 했던 그해 여름의 끝에서, 긁어 새긴 메아리가 돌아온다.",
       "color": "#b7a162",
+      "episodes": [],
+      "sealed": true
+    },
+    {
+      "id": "kwh-p-1798702686870-slr",
+      "num": "05",
+      "tag": "5부  |  FILE 36",
+      "title": "Epilogue",
+      "desc": "새로 추가된 조사철입니다.",
+      "color": "#5c5c5c",
+      "sealed": true,
+      "sealedNote": "",
       "episodes": []
     }
   ],
@@ -255,5 +148,8 @@ window.SITE_DATA = {
       "public": true,
       "desc": "설명설명설명"
     }
-  ]
+  ],
+  "notice": "■ 비공개 조사철 제1981-08호 — 열람 안내\n\n1. 관련 기록 자동 해금\n본문을 읽으며 핵심 단서(키워드)가 적힌 문단을 지나면 [관련 기록]의 검열 항목·대상자 신상·접선망 및 인물별 추가 기록이 스포일러 없이 단계별로 해제됩니다.\n\n2. 선공개(미리보기) 파일 열람\n🔒 표시가 붙은 선공개 파일은 인가 확인 질의의 정답(띄어쓰기·대소문자 무관) 또는 인가 코드를 입력해 먼저 열람할 수 있습니다.\n\n3. 확장판 — 열람자 고유 대표색 형광펜 · 메모\n처음 방문하신 모든 열람자에게는 다른 분과 겹치지 않는 고유 대표색이 배정됩니다. 상단 [인출 자료함]에서 내 대표색과 표시 이름을 확인·변경할 수 있으며, 남기신 밑줄·주석·열람자 메모·후기·기록은 추후 확장판 PDF에 수록됩니다.\n\n4. 보기 설정 & 단축키\n상단 [🌓 용지] 또는 본문 [Aa]에서 글자 크기·글꼴·줄간격·본문 폭과 4단계 전체 용지 테마를 자유롭게 바꿀 수 있습니다. (PC: ←/→ 회차 이동, ESC 닫기)",
+  "siteTitle": "비공개 조사철 제1981-08호",
+  "siteSub": "“국가는 지웠으나, 우리는 거기 있었다.” — 파일철을 눌러 수록된 기록을 열람하세요."
 };

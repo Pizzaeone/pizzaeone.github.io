@@ -7474,7 +7474,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
 
         const commentSection = epComments.length ? `
           <div class="ex-box">
-            <div class="ex-box-title">💬 열람 기록 · 회신 (${epComments.length})</div>
+            <div class="ex-box-title">열람 · 회신 기록 (${epComments.length})</div>
             ${epComments.map((c) => {
               const rInfo = registry[String(c.voterId || "local")] || { color: c.readerColor || "#64748b", label: c.author || "익명" };
               const col = /^#[0-9a-fA-F]{6}$/.test(c.readerColor || "") ? c.readerColor : rInfo.color;
@@ -7503,7 +7503,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
 
         const memoSection = epMemos.length ? `
           <div class="ex-box">
-            <div class="ex-box-title">📝 열람자 메모 모음 (${epMemos.length})</div>
+            <div class="ex-box-title">열람자 메모 모음 (${epMemos.length})</div>
             ${epMemos.map((m) => {
               const rInfo = registry[String(m.voterId || "local")] || { color: m.readerColor || "#64748b", label: m.author || "열람자" };
               const col = /^#[0-9a-fA-F]{6}$/.test(m.readerColor || "") ? m.readerColor : rInfo.color;
@@ -7663,7 +7663,7 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
         <div class="cover-vol">제 ${vol.volNo} 권 / 총 ${totalVols} 권 · ${escapeHtml(vol.title)}</div>
       </div>
       <div class="cover-legend">
-        <div><strong>참여 열람자 (${legendReaders.length}명)</strong> — 각 열람자의 대표색으로 본문 내 메모가 수록되었습니다.</div>
+        <div><strong>참여 열람자 (${legendReaders.length}명)</strong> — 대표색으로 본문 내 메모가 수록되었습니다.</div>
         <div class="legend-pills">
           ${legendReaders.length
             ? legendReaders.map((r) => `<span class="legend-pill" style="border-color:${escapeHtml(r.color)};background:${hexToRgba(r.color, 0.12)};"><span class="ex-dot" style="background:${escapeHtml(r.color)};"></span>${escapeHtml(r.label)}</span>`).join("")
@@ -7690,8 +7690,8 @@ try { isWriterAuthed = sessionStorage.getItem("kwh_writer_auth") === "1"; } catc
       if (limitInp && limitLbl) {
         if (mode === "chars") {
           limitInp.disabled = false;
-          limitLbl.textContent = "권당 최대 글자 수 (예: 35000)";
-          if (Number(limitInp.value) < 500) limitInp.value = "35000";
+          limitLbl.textContent = "권당 최대 글자 수 (예: 120,000자)";
+          if (Number(limitInp.value) < 500) limitInp.value = "120000";
           limitInp.step = "5000";
         } else if (mode === "count") {
           limitInp.disabled = false;
